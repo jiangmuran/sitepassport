@@ -9,11 +9,11 @@ test("xmlEscape", () => {
 test("badge colors and text", () => {
   const a = renderBadge("A+");
   assert.match(a, /^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/);
-  assert.ok(a.includes("#12A150") && a.includes(">A+<") && a.includes(">SitePassport<"));
+  assert.ok(a.includes("#22A447") && a.includes(">A+<") && a.includes(">SitePassport<"));
   assert.ok(renderBadge("B").includes("#D98A00"));
   assert.ok(renderBadge("F").includes("#E5484D"));
   const u = renderBadge(null);
-  assert.ok(u.includes("#8A94A6") && u.includes(">unknown<"));
+  assert.ok(u.includes("#879389") && u.includes(">unknown<"));
 });
 
 test("badge escapes injected text", () => {
@@ -21,5 +21,5 @@ test("badge escapes injected text", () => {
   assert.ok(!s.includes("<script>"));
   assert.ok(s.includes("&lt;script&gt;"));
   assert.ok(s.includes("a&amp;b"));
-  assert.ok(s.includes("#8A94A6"));
+  assert.ok(s.includes("#879389"));
 });

@@ -1,5 +1,6 @@
 // Draws the toolbar icon: the passport booklet in the status color with a matching glyph.
-export const COLORS = { good: "#12A150", warn: "#D98A00", bad: "#E5484D", unknown: "#8A94A6", brand: "#3346D3" };
+export const COLORS = { good: "#22A447", warn: "#D98A00", bad: "#E5484D", unknown: "#879389", brand: "#0B5E44" };
+const GOLD = "#E4C57F";
 const cache = new Map();
 
 function draw(size, level) {
@@ -7,9 +8,13 @@ function draw(size, level) {
   const x = c.getContext("2d");
   const k = size / 32;
   x.scale(k, k);
-  x.fillStyle = COLORS[level] || COLORS.brand;
+  if (level === "brand") {
+    const g = x.createLinearGradient(4, 1, 28, 31); g.addColorStop(0, "#13785A"); g.addColorStop(1, "#074332");
+    x.fillStyle = g;
+  } else x.fillStyle = COLORS[level] || COLORS.brand;
   x.beginPath(); x.roundRect(4, 1, 24, 30, 5); x.fill();
-  x.strokeStyle = "#fff"; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round";
+  const glyph = level === "brand" ? GOLD : "#fff";
+  x.strokeStyle = glyph; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round";
   x.beginPath(); x.arc(16, 14, 7.2, 0, Math.PI * 2); x.stroke();
   x.beginPath();
   if (level === "good" || level === "brand") { x.moveTo(12.6, 14.2); x.lineTo(15, 16.6); x.lineTo(19.2, 12); }
@@ -17,7 +22,7 @@ function draw(size, level) {
   else if (level === "bad") { x.moveTo(13.4, 11.4); x.lineTo(18.6, 16.6); x.moveTo(18.6, 11.4); x.lineTo(13.4, 16.6); }
   else { x.moveTo(12.8, 14); x.lineTo(12.9, 14); x.moveTo(16, 14); x.lineTo(16.1, 14); x.moveTo(19.2, 14); x.lineTo(19.3, 14); }
   x.stroke();
-  x.globalAlpha = 0.85; x.fillStyle = "#fff";
+  x.globalAlpha = 0.88; x.fillStyle = glyph;
   x.beginPath(); x.roundRect(11, 24.5, 10, 2.4, 1.2); x.fill();
   return x.getImageData(0, 0, size, size);
 }

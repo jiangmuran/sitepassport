@@ -16,6 +16,7 @@ const jobs = [
   ...[16, 32, 48, 128].map((s) => ({ src: s <= 32 ? "brand/mark-small.svg" : "brand/mark.svg", out: `extension/assets/icons/icon${s}.png`, w: s, h: s })),
   { src: "brand/mark.svg", out: "store/images/icon-128.png", w: 128, h: 128 },
   { src: "brand/logo.svg", out: "brand/logo.png", w: 1120, h: 256, scale: 2 },
+  { src: "brand/logo-dark.svg", out: "brand/logo-dark.png", w: 1120, h: 256, scale: 2 },
   { src: "store/promo/small-tile.html", out: "store/images/promo-small-440x280.png", w: 440, h: 280 },
   { src: "store/promo/marquee.html", out: "store/images/promo-marquee-1400x560.png", w: 1400, h: 560 },
   { src: "store/promo/social.html", out: "store/images/social-1280x640.png", w: 1280, h: 640 },

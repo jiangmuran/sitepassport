@@ -1,32 +1,39 @@
 /* SitePassport design tokens.
-   Concept: every website carries a passport. Warm passport paper, deep ink, a stamp-blue brand,
-   and status colors used only to mean safety. */
+   Concept: every website carries a passport. Ivory passport paper, forest ink, emerald brand,
+   champagne-gold foil, and status colors used only to mean safety. */
 @font-face { font-family: "SP Display"; src: url("../../assets/fonts/big-shoulders-display-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: block; }
 @font-face { font-family: "SP Display"; src: url("../../assets/fonts/big-shoulders-display-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; }
 
+/* Palette "Forest & Champagne": deep forest ink, emerald brand, champagne-gold foil.
+   Status green (safe) is brighter and yellower than the brand emerald so the two never blur. */
 :root {
   color-scheme: light;
-  --bg: #eef0f5;
+  --bg: #edf1ee;
   --surface: #ffffff;
-  --surface-2: #f6f7fa;
-  --paper: #fbf8f1;
-  --paper-edge: #ece5d6;
-  --ink: #0b1020;
-  --ink-2: #4a5468;
-  --ink-3: #8a93a6;
-  --line: #e3e6ed;
-  --line-strong: #cfd4de;
-  --brand: #3346d3;
-  --brand-2: #4357e6;
-  --brand-ink: #1f2a99;
-  --brand-bg: #eceefd;
-  --good: #128a47; --good-tone: #12a150; --good-bg: #e6f5ec;
+  --surface-2: #f3f6f3;
+  --paper: #faf8f0;
+  --paper-edge: #e5e0cc;
+  --ink: #0a1f17;
+  --ink-2: #46574e;
+  --ink-3: #85938b;
+  --line: #dfe6e1;
+  --line-strong: #c9d4cd;
+  --brand: #0b6e4f;
+  --brand-2: #13895f;
+  --brand-ink: #08513b;
+  --brand-bg: #e2f0e8;
+  --gold: #a8843f;
+  --gold-2: #c9a45c;
+  --forest: #06140f;
+  --wordmark: #0b6e4f;
+  --forest-2: #0f3a2b;
+  --good: #15803d; --good-tone: #22a447; --good-bg: #e7f6e9;
   --warn: #a65f00; --warn-tone: #d98a00; --warn-bg: #fff3dc;
   --bad: #c9252c;  --bad-tone: #e5484d;  --bad-bg: #fdeaea;
-  --unknown: #5f687b; --unknown-tone: #8a94a6; --unknown-bg: #eef0f4;
-  --focus: #3346d3;
-  --shadow-1: 0 1px 2px rgba(11, 16, 32, .06), 0 1px 1px rgba(11, 16, 32, .04);
-  --shadow-2: 0 10px 30px -12px rgba(11, 16, 32, .25), 0 2px 6px rgba(11, 16, 32, .06);
+  --unknown: #5c6a62; --unknown-tone: #879389; --unknown-bg: #edf1ee;
+  --focus: #0b6e4f;
+  --shadow-1: 0 1px 2px rgba(6, 20, 15, .06), 0 1px 1px rgba(6, 20, 15, .04);
+  --shadow-2: 0 10px 30px -12px rgba(6, 20, 15, .28), 0 2px 6px rgba(6, 20, 15, .06);
   --radius: 14px;
   --display: "SP Display", "Arial Narrow", "Roboto Condensed", sans-serif;
   --text: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
@@ -35,30 +42,32 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #090d17; --surface: #121826; --surface-2: #0e1420; --paper: #161d2c; --paper-edge: #222b3d;
-    --ink: #eef1f7; --ink-2: #a9b2c4; --ink-3: #6e788c; --line: #222a3a; --line-strong: #2f3949;
-    --brand: #8391ff; --brand-2: #9aa6ff; --brand-ink: #c3caff; --brand-bg: #1a2147;
-    --good: #45d08d; --good-tone: #34c27c; --good-bg: #0f2a1d;
+    --bg: #050f0b; --surface: #0c1a14; --surface-2: #08140f; --paper: #10221a; --paper-edge: #1c3329;
+    --ink: #ebf3ee; --ink-2: #a3b6ab; --ink-3: #6a7f73; --line: #192b23; --line-strong: #25392f;
+    --brand: #4fd1a1; --brand-2: #74ddb6; --brand-ink: #bdefd9; --brand-bg: #0e2c21;
+    --gold: #d9bc7e; --gold-2: #e8d3a3; --wordmark: #d9bc7e;
+    --good: #4ade80; --good-tone: #2fbf5f; --good-bg: #0d2a17;
     --warn: #f3b440; --warn-tone: #f0a92c; --warn-bg: #2d2210;
     --bad: #ff7a7a; --bad-tone: #ff5d5d; --bad-bg: #321416;
-    --unknown: #a2abbd; --unknown-tone: #7d879b; --unknown-bg: #1b2231;
-    --focus: #9aa6ff;
-    --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
-    --shadow-2: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .3);
+    --unknown: #9fb0a6; --unknown-tone: #78897f; --unknown-bg: #13211b;
+    --focus: #4fd1a1;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .45);
+    --shadow-2: 0 18px 40px -18px rgba(0, 0, 0, .75), 0 2px 6px rgba(0, 0, 0, .3);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #090d17; --surface: #121826; --surface-2: #0e1420; --paper: #161d2c; --paper-edge: #222b3d;
-  --ink: #eef1f7; --ink-2: #a9b2c4; --ink-3: #6e788c; --line: #222a3a; --line-strong: #2f3949;
-  --brand: #8391ff; --brand-2: #9aa6ff; --brand-ink: #c3caff; --brand-bg: #1a2147;
-  --good: #45d08d; --good-tone: #34c27c; --good-bg: #0f2a1d;
+  --bg: #050f0b; --surface: #0c1a14; --surface-2: #08140f; --paper: #10221a; --paper-edge: #1c3329;
+  --ink: #ebf3ee; --ink-2: #a3b6ab; --ink-3: #6a7f73; --line: #192b23; --line-strong: #25392f;
+  --brand: #4fd1a1; --brand-2: #74ddb6; --brand-ink: #bdefd9; --brand-bg: #0e2c21;
+  --gold: #d9bc7e; --gold-2: #e8d3a3; --wordmark: #d9bc7e;
+  --good: #4ade80; --good-tone: #2fbf5f; --good-bg: #0d2a17;
   --warn: #f3b440; --warn-tone: #f0a92c; --warn-bg: #2d2210;
   --bad: #ff7a7a; --bad-tone: #ff5d5d; --bad-bg: #321416;
-  --unknown: #a2abbd; --unknown-tone: #7d879b; --unknown-bg: #1b2231;
-  --focus: #9aa6ff;
-  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
-  --shadow-2: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .3);
+  --unknown: #9fb0a6; --unknown-tone: #78897f; --unknown-bg: #13211b;
+  --focus: #4fd1a1;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .45);
+  --shadow-2: 0 18px 40px -18px rgba(0, 0, 0, .75), 0 2px 6px rgba(0, 0, 0, .3);
 }
 
 /* Level scopes: set --fg/--tone/--tint once, components read them. */

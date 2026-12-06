@@ -122,7 +122,8 @@ export function passportCard(m, o = {}) {
     h("div", { class: "pp-cc" }, m.cc || "···"));
   const portSuffix = m.scheme === "https" && m.port !== 443 ? ":" + m.port : "";
   return h("section", { class: "passport lv-" + m.level, "aria-label": t("pp.title") },
-    h("div", { class: "pp-top" }, h("span", {}, "Passport · ", h("b", {}, "SitePassport")), h("span", {}, t("pp.type") + " ", h("b", {}, "WEB"), "  " + t("pp.code") + " ", h("b", {}, m.cc || "—"))),
+    h("span", { class: "pp-foil", "aria-hidden": "true" }),
+    h("div", { class: "pp-top" }, h("span", {}, "Passport · ", h("b", { class: "foil" }, "SitePassport")), h("span", {}, t("pp.type") + " ", h("b", {}, "WEB"), "  " + t("pp.code") + " ", h("b", {}, m.cc || "—"))),
     h("div", { class: "pp-main" },
       photo,
       h("div", { class: "pp-id" },

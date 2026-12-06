@@ -1,12 +1,13 @@
 body { min-height: 100vh; }
-.hero-bg { position: absolute; inset: 0 0 auto 0; height: 760px; z-index: -1; background: linear-gradient(160deg, #0b1020 0%, #1c2575 100%); -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
-.hero-bg::after { content: ""; position: absolute; inset: 0; background: #8391ff; opacity: .14; -webkit-mask: url("../../assets/guilloche.svg") right center / cover no-repeat; mask: url("../../assets/guilloche.svg") right center / cover no-repeat; }
+.hero-bg { position: absolute; inset: 0 0 auto 0; height: 760px; z-index: -1; background: radial-gradient(50% 70% at 80% 20%, rgba(79, 209, 161, .18), transparent 70%), linear-gradient(150deg, #04100b 0%, #0a2a1f 55%, #0f3b2c 100%); -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: #4fd1a1; opacity: .12; -webkit-mask: url("../../assets/guilloche.svg") right center / cover no-repeat; mask: url("../../assets/guilloche.svg") right center / cover no-repeat; }
 .wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px 40px; }
-.intro { color: #fff; }
+.intro { color: #f4f1e6; }
 .logo { display: inline-flex; align-items: center; gap: 10px; font: 800 24px/1 var(--display); letter-spacing: .06em; }
-.logo b { color: #9aa6ff; }
+.logo { color: #f4f1e6; }
+.logo b { color: #d9bc7e; }
 h1 { font: 800 52px/1 var(--display); letter-spacing: .01em; margin: 26px 0 14px; text-transform: uppercase; }
-.lead { font-size: 15.5px; line-height: 1.6; color: rgba(255,255,255,.78); margin: 0; max-width: 520px; }
+.lead { font-size: 15.5px; line-height: 1.6; color: rgba(244,241,230,.76); margin: 0; max-width: 520px; }
 .feats { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 14px; }
 .feats li { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; background: var(--surface); color: var(--ink); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-2); border: 1px solid var(--line); }
 .feats b { display: block; font-size: 14px; }

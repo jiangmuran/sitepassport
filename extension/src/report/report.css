@@ -2,7 +2,7 @@ body { background: var(--bg); min-height: 100vh; }
 .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: saturate(1.4) blur(12px); border-bottom: 1px solid var(--line); }
 .topbar-in { max-width: 1180px; margin: 0 auto; padding: 10px 24px; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; }
 .logo { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none !important; font: 800 19px/1 var(--display); letter-spacing: .06em; }
-.logo b { color: var(--brand); }
+.logo b { color: var(--wordmark); }
 .search { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 8px; max-width: 560px; }
 .search .input { padding-left: 36px; height: 40px; }
 .search .btn { height: 40px; }
@@ -86,7 +86,7 @@ pre { background: var(--surface-2); border: 1px solid var(--line); border-radius
 .welcome .examples { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
 .msg { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
 .dlg { border: 0; border-radius: 18px; padding: 0; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-2); width: min(760px, 94vw); }
-.dlg::backdrop { background: rgba(9, 13, 23, .55); backdrop-filter: blur(3px); }
+.dlg::backdrop { background: rgba(4, 16, 11, .6); backdrop-filter: blur(3px); }
 .dlg-head, .dlg-foot { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; }
 .dlg-foot { justify-content: flex-end; }
 .dlg canvas { display: block; width: 100%; height: auto; background: var(--bg); }

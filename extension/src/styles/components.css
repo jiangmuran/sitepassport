@@ -29,6 +29,8 @@
 .passport::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tone, var(--brand)); }
 .pp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 11px 16px 0 18px; font: 600 11px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 .pp-top b { color: var(--fg, var(--brand)); font-weight: 800; }
+.pp-top b.foil { color: var(--gold); }
+.pp-foil { position: absolute; inset: 6px 6px 6px 10px; border: 1px solid var(--gold); opacity: .32; border-radius: 10px; pointer-events: none; }
 .pp-main { display: grid; grid-template-columns: 58px 1fr; gap: 12px 14px; padding: 12px 16px 14px 18px; align-items: center; }
 .pp-id { min-width: 0; padding-right: 84px; }
 .pp-ip { font-size: 11px; color: var(--ink-3); margin-top: 3px; }

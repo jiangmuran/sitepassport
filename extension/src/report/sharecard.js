@@ -1,7 +1,7 @@
 // Draws a 1200×630 "passport page" share card (Open Graph size) onto a canvas.
 import { faviconUrl } from "../shared/ui.js";
 
-const TONE = { good: "#12A150", warn: "#D98A00", bad: "#E5484D", unknown: "#8A94A6", pending: "#8A94A6" };
+const TONE = { good: "#22A447", warn: "#D98A00", bad: "#E5484D", unknown: "#879389", pending: "#879389" };
 const WORD = { good: "VERIFIED", warn: "CAUTION", bad: "DENIED", unknown: "UNVERIFIED" };
 const DISPLAY = '"SP Display", "Arial Narrow", sans-serif';
 const TEXT = 'ui-sans-serif, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", Roboto, sans-serif';
@@ -55,46 +55,51 @@ export async function drawShareCard(canvas, m, { verdict, labels }) {
 
   // Backdrop: deep ink with a faint brand guilloche.
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#0B1020"); bg.addColorStop(1, "#1C2575");
+  bg.addColorStop(0, "#04100B"); bg.addColorStop(0.55, "#0A2A1F"); bg.addColorStop(1, "#0F3B2C");
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
   const guilloche = await load(chrome.runtime.getURL("assets/guilloche.svg"));
-  if (guilloche) ctx.drawImage(await tinted(guilloche, W, H, "#8391FF", 0.16), 0, 0);
+  const glow = ctx.createRadialGradient(W * 0.85, H * 0.25, 0, W * 0.85, H * 0.25, W * 0.55);
+  glow.addColorStop(0, "rgba(79,209,161,.18)"); glow.addColorStop(1, "rgba(79,209,161,0)");
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  if (guilloche) ctx.drawImage(await tinted(guilloche, W, H, "#4FD1A1", 0.13), 0, 0);
 
   // Header line
-  ctx.fillStyle = "#fff"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  ctx.fillStyle = "#F4F1E6"; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
   ctx.font = `800 34px ${DISPLAY}`; ctx.fillText("SITE", 74, 64);
   const sw = ctx.measureText("SITE").width;
-  ctx.fillStyle = "#9AA6FF"; ctx.fillText("PASSPORT", 74 + sw, 64);
-  ctx.textAlign = "right"; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.font = `600 22px ${TEXT}`;
+  ctx.fillStyle = "#D9BC7E"; ctx.fillText("PASSPORT", 74 + sw, 64);
+  ctx.textAlign = "right"; ctx.fillStyle = "rgba(244,241,230,.75)"; ctx.font = `600 22px ${TEXT}`;
   ctx.fillText(verdict + (m.grade ? "  ·  " + m.grade : ""), W - 74, 62);
 
   // Passport page
   const X = 64, Y = 92, PW = W - 128, PH = 466;
   ctx.save();
   ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
-  ctx.fillStyle = "#FBF8F1"; ctx.beginPath(); ctx.roundRect(X, Y, PW, PH, 26); ctx.fill();
+  ctx.fillStyle = "#FAF8F0"; ctx.beginPath(); ctx.roundRect(X, Y, PW, PH, 26); ctx.fill();
   ctx.restore();
   ctx.save(); ctx.beginPath(); ctx.roundRect(X, Y, PW, PH, 26); ctx.clip();
   if (guilloche) ctx.drawImage(await tinted(guilloche, PW, PH, tone, 0.13), X, Y);
   ctx.fillStyle = tone; ctx.fillRect(X, Y, 10, PH);
   ctx.restore();
+  ctx.strokeStyle = "rgba(184,146,74,.45)"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(X + 20, Y + 12, PW - 32, PH - 24, 16); ctx.stroke();
 
   // Top label row
-  ctx.textAlign = "left"; ctx.fillStyle = "#8A93A6"; ctx.font = `600 17px ${DISPLAY}`;
+  ctx.textAlign = "left"; ctx.fillStyle = "#85938B"; ctx.font = `600 17px ${DISPLAY}`;
   ctx.fillText("PASSPORT  ·  TYPE WEB  ·  CODE " + (m.cc || "—"), X + 46, Y + 46);
 
   // Photo
   const px = X + 46, py = Y + 74;
-  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#ECE5D6"; ctx.lineWidth = 2;
+  ctx.fillStyle = "#fff"; ctx.strokeStyle = "#E5E0CC"; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.roundRect(px, py, 132, 160, 14); ctx.fill(); ctx.stroke();
   const fav = await load(faviconUrl("https://" + m.host + "/", 64));
   if (fav) ctx.drawImage(fav, px + 34, py + 30, 64, 64);
-  ctx.fillStyle = "#8A93A6"; ctx.font = `800 24px ${DISPLAY}`; ctx.textAlign = "center";
+  ctx.fillStyle = "#85938B"; ctx.font = `800 24px ${DISPLAY}`; ctx.textAlign = "center";
   ctx.fillText(m.cc || "···", px + 66, py + 140);
 
   // Host
   const tx = px + 166, maxW = PW - (tx - X) - 250;
-  ctx.textAlign = "left"; ctx.fillStyle = "#0B1020";
+  ctx.textAlign = "left"; ctx.fillStyle = "#0A1F17";
   const host = fit(ctx, m.host, maxW, `750 {s}px ${TEXT}`, 50, 26);
   ctx.fillText(host, tx, py + 44);
 
@@ -106,27 +111,27 @@ export async function drawShareCard(canvas, m, { verdict, labels }) {
   const colW = (X + PW - 250 - tx) / 3;
   fields.forEach(([label, value, sub], i) => {
     const fx = tx + (i % 3) * colW, fy = py + 104 + Math.floor(i / 3) * 78;
-    ctx.fillStyle = "#8A93A6"; ctx.font = `600 16px ${DISPLAY}`;
+    ctx.fillStyle = "#85938B"; ctx.font = `600 16px ${DISPLAY}`;
     ctx.fillText(String(label).toUpperCase(), fx, fy);
-    ctx.fillStyle = "#0B1020";
+    ctx.fillStyle = "#0A1F17";
     ctx.fillText(fit(ctx, value || labels.unknown, colW - 20, `650 {s}px ${TEXT}`, 22, 15), fx, fy + 30);
-    if (sub) { ctx.fillStyle = "#4A5468"; ctx.fillText(fit(ctx, sub, colW - 20, `400 {s}px ${TEXT}`, 16, 12), fx, fy + 54); }
+    if (sub) { ctx.fillStyle = "#46574E"; ctx.fillText(fit(ctx, sub, colW - 20, `400 {s}px ${TEXT}`, 16, 12), fx, fy + 54); }
   });
 
   // Stamp
   if (m.grade) stamp(ctx, X + PW - 130, Y + 122, 92, tone, m.grade, WORD[m.level] || "VERIFIED");
 
   // MRZ
-  ctx.strokeStyle = "#E3DCCB"; ctx.setLineDash([8, 7]); ctx.lineWidth = 2;
+  ctx.strokeStyle = "#E5E0CC"; ctx.setLineDash([8, 7]); ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(X + 30, Y + PH - 98); ctx.lineTo(X + PW - 30, Y + PH - 98); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = "#4A5468"; ctx.font = `500 24px ${MONO}`; ctx.textAlign = "center";
+  ctx.fillStyle = "#46574E"; ctx.font = `500 24px ${MONO}`; ctx.textAlign = "center";
   const step = (PW - 92) / 44;
   m.mrz.split("\n").forEach((line, row) => {
     [...line].forEach((ch, i) => ctx.fillText(ch, X + 46 + step * (i + 0.5), Y + PH - 56 + row * 34));
   });
 
   // Footer
-  ctx.fillStyle = "rgba(255,255,255,.62)"; ctx.font = `500 19px ${TEXT}`; ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(244,241,230,.6)"; ctx.font = `500 19px ${TEXT}`; ctx.textAlign = "left";
   ctx.fillText(labels.score + "  ·  " + new Date().toISOString().slice(0, 10), 74, H - 30);
   ctx.textAlign = "right"; ctx.fillText("Check any site's passport → SitePassport", W - 74, H - 30);
 }

@@ -1,7 +1,7 @@
 // shields.io-style flat SVG badge: "SitePassport | <grade>".
-export const BADGE_COLORS = { "A+": "#12A150", A: "#12A150", B: "#D98A00", C: "#D98A00", D: "#E5484D", F: "#E5484D" };
-const UNKNOWN_COLOR = "#8A94A6";
-const LABEL_COLOR = "#3B4252";
+export const BADGE_COLORS = { "A+": "#22A447", A: "#22A447", B: "#D98A00", C: "#D98A00", D: "#E5484D", F: "#E5484D" };
+const UNKNOWN_COLOR = "#879389";
+const LABEL_COLOR = "#0B3D2E";
 
 export const xmlEscape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[c]);
 
