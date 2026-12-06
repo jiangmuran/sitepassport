@@ -186,3 +186,92 @@ test("all emitted ids are in the API.md table", async () => {
   for (const id of used) assert.ok(documented.has(id), "undocumented id " + id);
   for (const id of documented) if (/^(tls|cert|headers|cookie|http|dns|domain|server|email)\./.test(id)) assert.ok(used.has(id), "unused id " + id);
 });
+
+test("hostname signals become domain findings", () => {
+  const sev = (r, id) => (r.findings.find((f) => f.id === id) || {}).severity;
+  const rep = goodReport();
+  const hs = (brand, extra = {}) => ({ ipHost: false, tld: "com", abusedTld: false, subdomainDepth: 0, platform: null, brand, ...extra });
+  rep.hostSignals = hs({ brand: "PayPal", official: "paypal.com", where: "embedded" });
+  let r = findingsFor(rep, NOW);
+  assert.equal(sev(r, "domain.brand_impersonation"), "high");
+  assert.deepEqual(r.findings.find((f) => f.id === "domain.brand_impersonation").params, { brand: "PayPal", official: "paypal.com" });
+  rep.hostSignals = hs({ brand: "Apple", official: "apple.com", where: "domain" });
+  assert.equal(sev(findingsFor(rep, NOW), "domain.brand_impersonation"), "medium");
+  rep.hostSignals = hs({ brand: "Apple", official: "apple.com", where: "subdomain" });
+  assert.equal(sev(findingsFor(rep, NOW), "domain.brand_impersonation"), "info"); // established registrable domain
+  rep.domain.ageDays = 100;
+  assert.equal(sev(findingsFor(rep, NOW), "domain.brand_impersonation"), "low");
+  rep.hostSignals = hs(null, { tld: "top", abusedTld: true, subdomainDepth: 5 });
+  r = findingsFor(rep, NOW);
+  assert.deepEqual(r.findings.find((f) => f.id === "domain.abused_tld").params, { tld: "top" });
+  assert.deepEqual(r.findings.find((f) => f.id === "domain.deep_subdomain").params, { depth: 5 });
+  rep.hostSignals = hs(null, { subdomainDepth: 3, platform: { suffix: "github.io", kind: "hosting" } });
+  r = findingsFor(rep, NOW);
+  assert.ok(!ids(r).includes("domain.deep_subdomain"));
+  assert.deepEqual(r.findings.find((f) => f.id === "domain.shared_platform").params, { suffix: "github.io" });
+  rep.hostSignals = hs(null, { platform: { suffix: "duckdns.org", kind: "dynamic" } });
+  assert.equal(sev(findingsFor(rep, NOW), "domain.dynamic_dns"), "info");
+  rep.hostSignals = { ipHost: true, tld: null, abusedTld: false, subdomainDepth: 0, platform: null, brand: null };
+  assert.equal(sev(findingsFor(rep, NOW), "domain.ip_host"), "low");
+});
+
+test("domain status codes", () => {
+  const rep = goodReport();
+  rep.domain.status = ["client hold", "client transfer prohibited"];
+  let r = findingsFor(rep, NOW);
+  assert.deepEqual(r.findings.find((f) => f.id === "domain.status.hold").params, { status: "clientHold" });
+  rep.domain.status = ["pending delete", "redemption period"];
+  assert.equal(findingsFor(rep, NOW).findings.filter((f) => f.id === "domain.status.pending_delete").length, 1);
+  rep.domain.status = ["server transfer prohibited", "serverUpdateProhibited", "server delete prohibited", "client transfer prohibited"];
+  r = findingsFor(rep, NOW);
+  assert.ok(ids(r).includes("domain.registry_lock"));
+  assert.equal(r.score, 100);
+});
+
+test("certificate identity and fresh certificate on a young domain", () => {
+  const rep = goodReport();
+  Object.assign(rep.certificate, { validation: "OV", subject: { CN: "a.com", O: "Example Inc." }, issuedDaysAgo: 2 });
+  let r = findingsFor(rep, NOW);
+  assert.deepEqual(r.findings.find((f) => f.id === "cert.org_identified").params, { org: "Example Inc.", level: "OV" });
+  assert.ok(!ids(r).includes("cert.new_on_young_domain")); // old domain
+  rep.domain.ageDays = 40;
+  r = findingsFor(rep, NOW);
+  assert.deepEqual(r.findings.find((f) => f.id === "cert.new_on_young_domain").params, { certDays: 2, domainDays: 40 });
+  rep.certificate.validation = "DV";
+  rep.certificate.issuedDaysAgo = 20;
+  r = findingsFor(rep, NOW);
+  assert.ok(!ids(r).includes("cert.org_identified"));
+  assert.ok(!ids(r).includes("cert.new_on_young_domain"));
+});
+
+test("redirects, HTTP/3 and HSTS preload readiness", () => {
+  const rep = goodReport();
+  rep.http.http3 = true;
+  rep.http.hsts = { maxAge: 63072000, includeSubDomains: true, preload: true, preloadReady: true };
+  let r = findingsFor(rep, NOW);
+  assert.ok(ids(r).includes("http.h3.supported"));
+  assert.ok(!ids(r).includes("headers.hsts.preload_ready")); // already preloaded
+  rep.hstsPreload = { "a.com": "unknown" };
+  assert.ok(ids(findingsFor(rep, NOW)).includes("headers.hsts.preload_ready"));
+  rep.http.chain = [{ url: "https://a.com/", status: 302 }];
+  rep.http.leaves = { url: "http://b.net/x", host: "b.net", https: false, crossSite: true };
+  r = findingsFor(rep, NOW);
+  assert.deepEqual(r.findings.find((f) => f.id === "http.redirect.cross_site").params, { to: "b.net" });
+  assert.deepEqual(r.findings.find((f) => f.id === "http.redirect.downgrade").params, { to: "http://b.net/x" });
+  // HTTPS unreachable but plain HTTP sends visitors elsewhere
+  rep.http = { error: "timeout", chain: [], headers: {}, cookies: [], leaves: null, httpRedirect: { status: 302, toHttps: true, crossSite: true, finalUrl: "https://c.org/" } };
+  assert.deepEqual(findingsFor(rep, NOW).findings.find((f) => f.id === "http.redirect.cross_site").params, { to: "c.org" });
+});
+
+test("MTA-STS, TLS-RPT and BIMI", () => {
+  const rep = goodReport();
+  Object.assign(rep.email, { mtaSts: { record: "v=STSv1; id=1", mode: "enforce", error: null }, tlsRpt: "v=TLSRPTv1; rua=mailto:x@a.com", bimi: { record: "v=BIMI1; l=x" } });
+  let r = findingsFor(rep, NOW);
+  for (const id of ["email.mta_sts.ok", "email.tls_rpt.ok", "email.bimi.ok"]) assert.ok(ids(r).includes(id), id);
+  rep.email.mtaSts = { record: "v=STSv1; id=1", mode: "testing", error: null };
+  assert.deepEqual(findingsFor(rep, NOW).findings.find((f) => f.id === "email.mta_sts.testing").params, { mode: "testing" });
+  rep.email.mtaSts = { record: "v=STSv1; id=1", mode: null, error: "HTTP 404" };
+  r = findingsFor(rep, NOW);
+  assert.equal(r.findings.find((f) => f.id === "email.mta_sts.invalid").severity, "low");
+  assert.equal(r.score, 97);
+});

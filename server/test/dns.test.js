@@ -21,3 +21,36 @@ test("parseSvcb generic (RFC 3597) format", () => {
   assert.deepEqual(r.alpn, ["h3", "h2"]);
   assert.equal(r.ech, true);
 });
+
+test("emailAudit adds MTA-STS, TLS-RPT and BIMI only when they apply", async () => {
+  const { emailAudit } = await import("../src/dns.js");
+  const real = globalThis.fetch;
+  const asked = [];
+  const zone = {
+    "a.com/MX": [{ type: 15, data: "10 mx.a.com." }],
+    "a.com/TXT": [{ type: 16, data: '"v=spf1 -all"' }],
+    "_dmarc.a.com/TXT": [{ type: 16, data: '"v=DMARC1; p=reject"' }],
+    "_mta-sts.a.com/TXT": [{ type: 16, data: '"v=STSv1; id=2024"' }],
+    "_smtp._tls.a.com/TXT": [{ type: 16, data: '"v=TLSRPTv1; rua=mailto:t@a.com"' }],
+    "default._bimi.a.com/TXT": [{ type: 16, data: '"v=BIMI1; l=https://a.com/logo.svg; a=https://a.com/vmc.pem"' }],
+    "b.com/MX": [{ type: 15, data: "0 ." }],
+    "b.com/TXT": [], "_dmarc.b.com/TXT": [{ type: 16, data: '"v=DMARC1; p=none"' }],
+  };
+  globalThis.fetch = async (url) => {
+    const u = new URL(String(url));
+    if (u.hostname === "mta-sts.a.com") { asked.push("policy"); return new Response("version: STSv1\nmode: enforce\nmx: mx.a.com\nmax_age: 86400\n"); }
+    const key = u.searchParams.get("name") + "/" + u.searchParams.get("type");
+    asked.push(key);
+    return Response.json({ Status: 0, Answer: zone[key] || [] });
+  };
+  try {
+    const a = await emailAudit("a.com");
+    assert.deepEqual(a.mtaSts, { record: "v=STSv1; id=2024", mode: "enforce", error: null });
+    assert.equal(a.tlsRpt, "v=TLSRPTv1; rua=mailto:t@a.com");
+    assert.deepEqual(a.bimi, { record: "v=BIMI1; l=https://a.com/logo.svg; a=https://a.com/vmc.pem", logo: "https://a.com/logo.svg", certificate: "https://a.com/vmc.pem" });
+    asked.length = 0;
+    const b = await emailAudit("b.com"); // null MX and p=none: no extra lookups
+    assert.equal(b.mtaSts, null); assert.equal(b.tlsRpt, null); assert.equal(b.bimi, null);
+    assert.deepEqual(asked.sort(), ["_dmarc.b.com/TXT", "b.com/MX", "b.com/TXT"]);
+  } finally { globalThis.fetch = real; }
+});

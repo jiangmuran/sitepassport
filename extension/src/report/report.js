@@ -4,14 +4,16 @@ import { getSettings } from "../shared/settings.js";
 import { setLang, t, applyI18n, findingText, fmtDate, fmtDateTime, fmtAge, fmtDuration, countryName } from "../shared/i18n.js";
 import { parseTarget, auditTarget, checkable } from "../shared/target.js";
 import { verdict, gradeLevel } from "../shared/verdict.js";
-import { verdictBanner, passportModel, passportCard, issueItem, faviconUrl } from "../shared/ui.js";
-import { getHistory, clearHistory } from "../shared/history.js";
+import { verdictBanner, passportModel, passportCard, issueItem, faviconUrl, changeNotice, syncWatchButton } from "../shared/ui.js";
+import { getHistory, clearHistory, shouldAskStar, dismissStar } from "../shared/history.js";
+import { REPO_URL } from "../shared/config.js";
 import { drawShareCard } from "./sharecard.js";
 
 const app = $("#app");
 const side = $("#side");
 const params = new URLSearchParams(location.search);
 let target = null, pageUrl = null, ipHint = params.get("ip") || null, settings, lastReport = null;
+let info = {}; // { change, watched } for the current target, from the background
 
 const SEV_ORDER = ["critical", "high", "medium", "low", "info"];
 const CATS = ["tls", "cert", "headers", "cookies", "http", "dns", "domain", "server", "email"];
@@ -59,6 +61,19 @@ function catLevel(r, cat) {
   if (fs.some((f) => f.severity === "medium")) return "warn";
   return "good";
 }
+function watchBtn(r) {
+  const btn = syncWatchButton(h("button", { class: "btn sm watch", type: "button" }), !!info.watched, { label: true });
+  btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    const res = await chrome.runtime.sendMessage({ type: "watch", url: pageUrl, on: !info.watched, audit: r });
+    btn.disabled = false;
+    if (res && res.error) return toast(t("err." + res.error.code));
+    info.watched = !!res.watched;
+    syncWatchButton(btn, info.watched, { label: true });
+    toast(info.watched ? t("watch.added") : t("watch.removed"));
+  });
+  return btn;
+}
 function summaryCard(r, v) {
   const issues = r.findings.filter((f) => SEV_ORDER.slice(0, 4).includes(f.severity));
   return h("div", { class: "summary" },
@@ -77,6 +92,7 @@ function summaryCard(r, v) {
         return h("a", { class: "cat", href: "#s-" + CAT_SECTION[c] }, h("span", { class: "dot " + lv }), t("cat." + c), h("span", { class: "n" }, n ? String(n) : "✓"));
       }))),
     h("div", { class: "actions no-print" },
+      watchBtn(r),
       h("button", { class: "btn brand sm", type: "button", onclick: () => openShare(r, v) }, icon("share", 14), t("report.share")),
       h("button", { class: "btn sm", type: "button", onclick: () => copySummary(r, v) }, icon("copy", 14), t("report.copy")),
       h("button", { class: "btn sm", type: "button", onclick: () => exportJson(r) }, icon("download", 14), t("report.export")),
@@ -124,11 +140,12 @@ function certSect(r) {
   return sect("cert", kv([
     [t("k.issuer"), nm(c.issuer), c.validation],
     [t("k.subject"), nm(c.subject), c.hostnameMatches ? null : h("span", { class: "t-bad" }, t("k.mismatch"))],
-    [t("k.validity"), days < 0 ? h("span", { class: "t-bad" }, t("days.expired")) : t("days.left", { n: days }), `${fmtDate(c.notBefore)} → ${fmtDate(c.notAfter)}`],
+    [t("k.validity"), days < 0 ? h("span", { class: "t-bad" }, t("days.expired")) : t("days.left", { n: days }), `${fmtDate(c.notBefore)} → ${fmtDate(c.notAfter)}` + (c.issuedDaysAgo !== undefined && c.issuedDaysAgo !== null ? " · " + t("k.issuedAgo", { n: c.issuedDaysAgo }) : "")],
     [t("k.key"), `${c.key.type}${c.key.curve ? " " + c.key.curve : ""}${c.key.bits ? " · " + c.key.bits + " bit" : ""}`, c.signatureAlgorithm],
     [t("k.ct"), t("k.sctCount", { n: (c.sctEmbedded || 0) + ((r.tls && r.tls.sctViaTls) || 0) })],
     [t("k.fingerprint"), h("span", { class: "mono" }, c.sha256)],
     [t("k.spki"), h("span", { style: "display:flex;gap:8px;align-items:center" }, h("span", { class: "mono" }, c.spkiSha256), copyBtn(c.spkiSha256)), t("k.spkiHint")],
+    c.wildcard ? [t("k.wildcard"), t("k.wildcardYes")] : null,
     [t("k.san"), c.san.length > 6 ? h("details", {}, h("summary", {}, t("k.sanCount", { n: c.san.length })), h("div", { class: "mono" }, c.san.join("  "))) : c.san.join(", ")],
     r.chain && r.chain.length > 1 ? [t("k.chain"), h("ol", { style: "margin:0;padding-left:18px" }, r.chain.map((x) => h("li", {}, x.error || nm(x.subject))))] : null,
   ]));
@@ -154,10 +171,20 @@ function serverSect(r) {
   return sect("server", kv(rows), s.sameNetwork === false ? h("p", { class: "note warn" }, t("k.mismatchNote")) : null);
 }
 
+function hostNotes(r) {
+  const s = r.hostSignals;
+  if (!s) return [];
+  const out = [];
+  if (s.brand && s.brand.where !== "subdomain") out.push(h("p", { class: "note bad" }, icon("alert", 14), " ", t("k.brandNote", { brand: s.brand.brand, official: s.brand.official })));
+  if (s.platform && s.platform.kind === "dynamic") out.push(h("p", { class: "note warn" }, t("k.dynamicNote", { suffix: s.platform.suffix })));
+  if (s.abusedTld) out.push(h("p", { class: "note" }, t("k.abusedTldNote", { tld: "." + s.tld })));
+  return out;
+}
 function domainSect(r) {
   const d = r.domain;
-  if (!d) return null;
-  if (d.platform) return sect("domain", h("p", { class: "note warn" }, t("k.platformNote", { name: d.name || d.domain })));
+  const notes = hostNotes(r);
+  if (!d) return notes.length ? sect("domain", notes) : null;
+  if (d.platform) return sect("domain", notes, h("p", { class: "note warn" }, t("k.platformNote", { name: d.name || d.domain })));
   if (d.error) return sect("domain", h("p", { class: "note" }, d.domain || ""));
   return sect("domain", kv([
     [t("k.registered"), d.registered ? fmtDate(d.registered) : null, d.ageDays !== undefined && d.ageDays !== null ? h("span", { class: d.ageDays < 30 ? "t-bad" : "" }, t("age.old", { age: fmtAge(d.ageDays) })) : null],
@@ -165,7 +192,7 @@ function domainSect(r) {
     [t("k.registrar"), d.registrar],
     d.nameservers && d.nameservers.length ? [t("k.nameservers"), h("span", { class: "mono" }, d.nameservers.join(", "))] : null,
     d.status && d.status.length ? [t("k.status"), d.status.join(", ")] : null,
-  ]), h("p", { class: "note" }, t("k.source", { domain: d.domain, source: d.source })));
+  ]), notes, h("p", { class: "note" }, t("k.source", { domain: d.domain, source: d.source })));
 }
 
 const HDRS = [["strict-transport-security", "HSTS"], ["content-security-policy", "Content-Security-Policy"], ["x-content-type-options", "X-Content-Type-Options"], ["x-frame-options", "X-Frame-Options"], ["referrer-policy", "Referrer-Policy"], ["permissions-policy", "Permissions-Policy"], ["cross-origin-opener-policy", "Cross-Origin-Opener-Policy"], ["server", "Server"], ["x-powered-by", "X-Powered-By"]];
@@ -177,7 +204,10 @@ function httpSect(r) {
   return sect("http",
     kv([
       [t("k.httpsRedirect"), x.httpRedirect ? (x.httpRedirect.error ? h("span", { class: "faint" }, t("k.port80Silent")) : yes(x.httpRedirect.toHttps, t("k.redirects"), t("k.noRedirect"))) : null],
-      [t("k.preload"), pre ? yes(true, t("k.preloaded", { domain: pre[0] })) : t("k.notPreloaded")],
+      x.finalUrl && x.finalUrl.replace(/\/$/, "") !== "https://" + r.host ? [t("k.finalUrl"), h("span", { class: "mono" }, x.finalUrl)] : null,
+      x.leaves ? [t("k.leaves"), h("span", { class: x.leaves.https ? "t-warn" : "t-bad" }, h("span", { class: "mono" }, x.leaves.url)), x.leaves.https ? t("k.leavesCross") : t("k.leavesHttp")] : null,
+      x.http3 !== undefined ? [t("k.http3"), x.http3 ? yes(true, t("k.supported")) : h("span", { class: "faint" }, t("k.notAdvertised"))] : null,
+      [t("k.preload"), pre ? yes(true, t("k.preloaded", { domain: pre[0] })) : (x.hsts && x.hsts.preloadReady ? t("k.preloadReady") : t("k.notPreloaded"))],
       [t("k.securityTxt"), r.securityTxt && r.securityTxt.present ? (r.securityTxt.contact || t("k.present")) : t("k.none")],
       ...HDRS.map(([k, label]) => [label, hd[k] !== undefined ? h("span", { class: "mono" }, hd[k]) : h("span", { class: "faint" }, t("k.unset"))]),
     ]),
@@ -194,6 +224,9 @@ function dnsSect(r) {
     d ? [t("k.ipv6"), d.aaaa && d.aaaa.length ? h("span", { class: "mono" }, d.aaaa.join(", ")) : t("k.none")] : null,
     e ? [t("k.spf"), e.spf ? h("span", { class: "mono" }, e.spf) : h("span", { class: "t-bad" }, t("k.none")), e.domain] : null,
     e ? [t("k.dmarc"), e.dmarc ? h("span", { class: "mono" }, e.dmarc) : h("span", { class: "t-bad" }, t("k.none"))] : null,
+    e && e.mtaSts ? [t("k.mtaSts"), e.mtaSts.mode ? e.mtaSts.mode : h("span", { class: "t-warn" }, t("k.unreadable")), e.mtaSts.error || null] : null,
+    e && e.tlsRpt ? [t("k.tlsRpt"), h("span", { class: "mono" }, e.tlsRpt)] : null,
+    e && e.bimi ? [t("k.bimi"), e.bimi.logo ? h("a", { href: e.bimi.logo, target: "_blank", rel: "noopener" }, t("k.bimiLogo")) : t("k.present"), e.bimi.certificate ? t("k.bimiVmc") : null] : null,
   ]));
 }
 
@@ -214,6 +247,18 @@ function linksSect(r) {
 }
 
 // ── Actions ──
+async function starCard() {
+  if (!(await shouldAskStar())) return null;
+  const close = async () => { await dismissStar(); card.remove(); };
+  const card = h("aside", { class: "star-card" },
+    h("span", { class: "star-ico" }, icon("star", 20)),
+    h("div", {}, h("b", {}, t("star.title")), h("p", {}, t("star.body"))),
+    h("div", { class: "star-actions" },
+      h("a", { class: "btn brand sm", href: REPO_URL, target: "_blank", rel: "noopener", onclick: close }, icon("star", 14), t("star.cta")),
+      h("button", { class: "btn ghost sm", type: "button", onclick: close }, t("star.later"))));
+  return card;
+}
+
 function copySummary(r, v) {
   const m = passportModel(target, null, r, v);
   const top = r.findings.filter((f) => SEV_ORDER.slice(0, 3).includes(f.severity)).slice(0, 6).map((f) => "- " + findingText(f).title);
@@ -239,6 +284,7 @@ async function openShare(r, v) {
   const dlg = $("#shareDlg");
   const m = passportModel(target, null, r, v);
   await drawShareCard($("#shareCanvas"), m, { verdict: t("v." + v.level), labels: {
+    tagline: t("share.tagline"),
     nationality: t("pp.nationality"), operator: t("pp.operator"), born: t("pp.born"), connection: t("pp.connection"), issuer: t("pp.issuer"), expires: t("pp.expires"), unknown: t("pp.unknown"), score: t("report.score", { score: r.score }),
   } });
   $("#shareDownload").onclick = () => {
@@ -270,14 +316,16 @@ async function renderSide(r) {
 }
 
 // ── Main flow ──
+let shortcut = "";
 function welcome() {
   document.title = "SitePassport";
   app.replaceChildren(h("div", { class: "welcome" },
     h("img", { src: "../../assets/icons/icon128.png", alt: "" }),
-    h("h1", {}, "SITE", h("span", { style: "color:var(--brand)" }, "PASSPORT")),
+    h("h1", {}, "Site", h("em", {}, "Passport")),
     h("p", {}, t("app.tagline") + " " + t("report.empty")),
     h("div", { class: "examples" }, ["github.com", "wikipedia.org", "bank.example"].slice(0, 2).map((d) =>
-      h("button", { class: "chip", type: "button", onclick: () => { $("#hostInput").value = d; $("#form").requestSubmit(); } }, d)))));
+      h("button", { class: "chip", type: "button", onclick: () => { $("#hostInput").value = d; $("#form").requestSubmit(); } }, d))),
+    h("p", { class: "tips hint" }, t("tip.omnibox"), shortcut ? " " + t("tip.shortcut", { key: shortcut }) : "")));
   renderSide(null);
 }
 
@@ -300,11 +348,19 @@ async function run(fresh) {
     return;
   }
   lastReport = r;
+  info = (await chrome.runtime.sendMessage({ type: "siteInfo", url: pageUrl })) || {};
   const v = verdict(target, null, r);
   const m = passportModel(target, null, r, v);
+  const notice = info.change ? changeNotice(info.change, { onDismiss: async () => {
+    await chrome.runtime.sendMessage({ type: "dismissChange", url: pageUrl });
+    info.change = null;
+    notice.remove();
+  } }) : null;
   app.replaceChildren(
+    notice || "",
     h("div", { class: "hero" }, passportCard(m, { favicon: faviconUrl(pageUrl, 64), pop: true }), summaryCard(r, v)),
     issuesSect(r), tlsSect(r) || "", certSect(r) || "", serverSect(r) || "", domainSect(r) || "", httpSect(r) || "", dnsSect(r) || "", linksSect(r));
+  starCard().then((c) => c && app.append(c));
   renderSide(r);
 }
 
@@ -337,6 +393,8 @@ function setTarget(u) {
       run(false);
     } else toast(t("err.invalid_host"));
   });
+  try { shortcut = ((await chrome.commands.getAll()).find((c) => c.name === "_execute_action") || {}).shortcut || ""; } catch {}
   if (params.get("url")) setTarget(params.get("url"));
   run(false);
+  if (params.get("q")) { $("#hostInput").value = params.get("q"); toast(t("err.invalid_host")); } // from the omnibox
 })();

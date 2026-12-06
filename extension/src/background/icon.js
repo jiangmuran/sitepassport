@@ -1,6 +1,7 @@
 // Draws the toolbar icon: the passport booklet in the status color with a matching glyph.
-export const COLORS = { good: "#22A447", warn: "#D98A00", bad: "#E5484D", unknown: "#879389", brand: "#0B5E44" };
-const GOLD = "#E4C57F";
+// Verdicts are solid fills with a white glyph; the neutral brand state is a pale mint
+// booklet with a jade glyph, so "no verdict yet" can never be mistaken for "safe".
+export const COLORS = { good: "#1FA863", warn: "#E0930F", bad: "#E5484D", unknown: "#93A39A", brand: "#0E8F6A" };
 const cache = new Map();
 
 function draw(size, level) {
@@ -8,14 +9,12 @@ function draw(size, level) {
   const x = c.getContext("2d");
   const k = size / 32;
   x.scale(k, k);
-  if (level === "brand") {
-    const g = x.createLinearGradient(4, 1, 28, 31); g.addColorStop(0, "#13785A"); g.addColorStop(1, "#074332");
-    x.fillStyle = g;
-  } else x.fillStyle = COLORS[level] || COLORS.brand;
-  x.beginPath(); x.roundRect(4, 1, 24, 30, 5); x.fill();
-  const glyph = level === "brand" ? GOLD : "#fff";
-  x.strokeStyle = glyph; x.lineWidth = 2.6; x.lineCap = "round"; x.lineJoin = "round";
-  x.beginPath(); x.arc(16, 14, 7.2, 0, Math.PI * 2); x.stroke();
+  x.fillStyle = level === "brand" ? "#DDF4E9" : COLORS[level] || COLORS.brand;
+  x.beginPath(); x.roundRect(4, 1, 24, 30, 6); x.fill();
+  if (level === "brand") { x.strokeStyle = "#0E8F6A"; x.globalAlpha = 0.35; x.lineWidth = 1; x.beginPath(); x.roundRect(4.5, 1.5, 23, 29, 5.5); x.stroke(); x.globalAlpha = 1; }
+  const glyph = level === "brand" ? "#0E8F6A" : "#fff";
+  x.strokeStyle = glyph; x.lineWidth = 2.5; x.lineCap = "round"; x.lineJoin = "round";
+  x.beginPath(); x.arc(16, 14, 7, 0, Math.PI * 2); x.stroke();
   x.beginPath();
   if (level === "good" || level === "brand") { x.moveTo(12.6, 14.2); x.lineTo(15, 16.6); x.lineTo(19.2, 12); }
   else if (level === "warn") { x.moveTo(16, 10.6); x.lineTo(16, 14.6); x.moveTo(16, 17.4); x.lineTo(16, 17.5); }

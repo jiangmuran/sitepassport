@@ -44,14 +44,14 @@ for (const j of jobs) {
   const file = p(j.src);
   if (j.src.endsWith(".svg")) {
     const svg = readFileSync(file, "utf8");
-    const font = pathToFileURL(p("extension/assets/fonts/big-shoulders-display-latin-800-normal.woff2")).href;
-    await page.setContent(`<!doctype html><style>@font-face{font-family:'Big Shoulders Display';src:url('${font}');font-weight:800}
+    const font = "data:font/woff2;base64," + readFileSync(p("extension/assets/fonts/geist-latin-wght-normal.woff2")).toString("base64");
+    await page.setContent(`<!doctype html><style>@font-face{font-family:'Geist';src:url('${font}') format('woff2');font-weight:100 900}
       html,body{margin:0;background:transparent}svg{display:block;width:${j.w}px;height:${j.h}px}</style>${svg}`);
   } else {
     await page.goto(base + j.src + (lang ? "?lang=" + lang : ""));
     await page.waitForTimeout(300);
   }
-  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(async () => { await document.fonts.load("650 62px Geist"); await document.fonts.ready; });
   mkdirSync(dirname(p(j.out)), { recursive: true });
   const out = lang ? j.out.replace(/\.png$/, `-${lang}.png`) : j.out;
   await page.screenshot({ path: p(out), omitBackground: true });

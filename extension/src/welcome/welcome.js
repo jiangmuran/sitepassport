@@ -8,6 +8,8 @@ setLang(s.language);
 applyTheme(s.theme);
 applyI18n();
 document.title = t("w.title");
+// "*word*" in the hero line becomes an emphasized serif italic.
+$("h1").replaceChildren(...t("w.hero").split("*").map((part, i) => (i % 2 ? Object.assign(document.createElement("em"), { textContent: part }) : part)));
 for (const el of $$("[data-icon]")) el.append(icon(el.dataset.icon, 20));
 $("#autoCheck").checked = s.autoCheck;
 $("#browserIp").checked = s.browserIp;

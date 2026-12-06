@@ -1,11 +1,24 @@
 <p align="center">
-  <img src="brand/logo.png" alt="SitePassport" width="420">
+  <img src="brand/logo.png" alt="SitePassport" width="380">
 </p>
 
-<p align="center"><b>Check any website's ID before you trust it.</b><br>
-TLS grade · certificate · server location · domain age · phishing red flags, in one click.</p>
+<h3 align="center">Check any website's passport before you trust it.</h3>
 
 <p align="center">
+TLS grade · certificate · server location · domain age · phishing & brand-impersonation alerts.<br>
+Free, open source, private by design. Only the hostname ever leaves your browser.
+</p>
+
+<p align="center">
+  <a href="https://github.com/jiangmuran/sitepassport/actions/workflows/ci.yml"><img src="https://github.com/jiangmuran/sitepassport/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E8F6A" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/manifest-v3-0E8F6A" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/dependencies-0-0E8F6A" alt="Zero dependencies">
+  <a href="https://github.com/jiangmuran/sitepassport/stargazers"><img src="https://img.shields.io/github/stars/jiangmuran/sitepassport?style=flat&color=0E8F6A" alt="Stars"></a>
+</p>
+
+<p align="center">
+  <a href="https://jiangmuran.github.io/sitepassport/"><b>Website</b></a> ·
   <a href="#install">Install</a> ·
   <a href="docs/SELF_HOSTING.md">Self-host</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
@@ -14,8 +27,10 @@ TLS grade · certificate · server location · domain age · phishing red flags,
 </p>
 
 <p align="center">
-  <img src="store/images/promo-marquee-1400x560.png" alt="SitePassport shows a passport for every website" width="100%">
+  <img src="brand/demo-en.webp" alt="SitePassport demo: toolbar verdict, passport popup, full report" width="100%">
 </p>
+
+> ⭐ **If SitePassport ever stops you from typing a password into the wrong site, a star helps other people find it.**
 
 ## Why
 
@@ -35,8 +50,12 @@ SitePassport gives every website a **passport**:
 ## Features
 
 - **Toolbar verdict for every site.** The icon itself turns green, amber or red, with `1.3`, `NEW`, `HTTP` or `IDN!` on the badge.
+- **Brand-impersonation alerts.** `paypal.com.secure-verify.top`, `apple-support-id.net` and the like go red with a `FAKE` badge before the page even finishes loading.
 - **Phishing alerts.** You get a notification when a domain is under 30 days old or its address mixes look-alike characters (punycode homographs). Look-alike detection runs locally, with no server.
 - **A full security report.** It covers TLS versions and weak ciphers, post-quantum support, the certificate chain and CT, HSTS/CSP and other headers, cookies, CAA/DNSSEC/ECH, SPF/DMARC, RDAP/WHOIS and the server's network.
+- **"Changed since your last visit."** If a site you use regularly suddenly has a different certificate authority, country or network, you'll know. That's often harmless (a CDN switch), but it's also exactly what interception looks like.
+- **Watchlist.** Star the sites you care about. SitePassport re-checks them daily and warns you about expiring certificates, grade drops and sudden changes.
+- **Address bar.** Type `sp example.com` to open any site's full report.
 - **DNS hijack check (optional).** It compares the IP your browser actually used with public DNS.
 - **Share & badge.** Download a passport share card, or embed a live grade badge in your README:
   `[![SitePassport](https://<server>/v1/badge.svg?host=example.com)](https://github.com/jiangmuran/sitepassport)`
@@ -50,9 +69,21 @@ SitePassport gives every website a **passport**:
   <img src="store/screenshots/en/3.png" width="49%"> <img src="store/screenshots/en/4.png" width="49%">
 </p>
 
+## How is this different?
+
+| | Browser padlock | Online SSL testers | **SitePassport** |
+|---|:---:|:---:|:---:|
+| Works on every site, automatically | ✅ | ❌ | ✅ |
+| Says *where* the server is and *who* runs it | ❌ | some | ✅ |
+| Domain age and look-alike / brand-impersonation warnings | ❌ | ❌ | ✅ |
+| TLS versions, post-quantum, headers, DNS, email security | ❌ | ✅ (one site at a time) | ✅ |
+| Notices when a familiar site suddenly changes | ❌ | ❌ | ✅ |
+| Open source, and you can run the server yourself | – | ❌ | ✅ |
+
 ## Install
 
-- **Chrome Web Store:** coming soon.
+- **Chrome Web Store:** in review, coming soon. ⭐ Star or *Watch → Releases* to be notified.
+- **Edge Add-ons:** coming soon.
 - **From source:** download the repo, open `chrome://extensions`, turn on *Developer mode*, then click *Load unpacked* and pick the `extension/` folder.
 
 Works in Chrome, Edge, Brave, Arc and other Chromium browsers (116+).
@@ -106,3 +137,7 @@ Issues and PRs welcome, especially translations and new checks. See [CONTRIBUTIN
 ## License
 
 [MIT](LICENSE). SitePassport started as *TLS 1.3 Warn*.
+
+## Star history
+
+<a href="https://star-history.com/#jiangmuran/sitepassport&Date"><img src="https://api.star-history.com/svg?repos=jiangmuran/sitepassport&type=Date" alt="Star history" width="600"></a>

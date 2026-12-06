@@ -1,0 +1,15 @@
+name: Wrong verdict / false alarm
+description: A site got a grade or warning that looks wrong
+labels: [verdict]
+body:
+  - type: input
+    id: host
+    attributes: { label: Site, placeholder: example.com }
+    validations: { required: true }
+  - type: input
+    id: shown
+    attributes: { label: What SitePassport showed, placeholder: "Grade C · 'Domain registered 3 days ago'" }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why you think it's wrong, description: "Tip: Full report → Export JSON and attach it." }

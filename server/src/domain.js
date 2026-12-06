@@ -51,6 +51,18 @@ export const PLATFORM_SUFFIX = new Set([
   "sharepoint.com", "translate.goog", "web.core.windows.net",
 ]);
 
+// Dynamic-DNS and tunnel services: anyone can point a name here at any machine in seconds.
+// They are platform suffixes too (same registrable-domain and domain-age rules).
+export const DYNAMIC_SUFFIX = new Set([
+  "duckdns.org", "ddns.net", "no-ip.org", "no-ip.biz", "no-ip.info", "hopto.org", "zapto.org", "sytes.net", "servehttp.com",
+  "serveftp.com", "myftp.org", "myftp.biz", "redirectme.net", "freeddns.org", "dynu.net", "dynu.com", "ddnsfree.com",
+  "dyndns.org", "dyndns.info", "dynalias.com", "homeip.net", "mooo.com", "us.to", "afraid.org", "chickenkiller.com",
+  "changeip.com", "3utilities.com", "freemyip.com", "dynv6.net", "ydns.eu", "nsupdate.info", "dedyn.io", "ipv64.net",
+  "ngrok.io", "ngrok-free.app", "ngrok.app", "ngrok-free.dev", "ngrok.dev", "trycloudflare.com", "loca.lt", "serveo.net",
+  "localtunnel.me", "pagekite.me", "localhost.run", "lhr.life", "telebit.io", "bore.pub", "devtunnels.ms", "tunnelmole.net",
+]);
+for (const s of DYNAMIC_SUFFIX) PLATFORM_SUFFIX.add(s);
+
 // Longest matching suffix from the given set (labels joined with "."), or null.
 function matchSuffix(labels, set) {
   for (let n = Math.min(labels.length - 1, 4); n >= 2; n--) {
@@ -59,6 +71,9 @@ function matchSuffix(labels, set) {
   }
   return null;
 }
+
+// Platform kind for a platform suffix: "dynamic" (dynamic DNS / tunnel) or "hosting".
+export const platformKind = (suffix) => (DYNAMIC_SUFFIX.has(suffix) ? "dynamic" : "hosting");
 
 // Registrable domain ("eTLD+1"), treating platform suffixes as public suffixes.
 export function baseDomain(host) {

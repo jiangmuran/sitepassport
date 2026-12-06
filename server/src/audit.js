@@ -9,6 +9,7 @@ import { ipInfo, isIP } from "./net.js";
 import { baseDomain, domainAudit, domainQuick, platformDomain, platformSuffix } from "./domain.js";
 import { whoisDomain } from "./whois.js";
 import { findingsFor } from "./findings.js";
+import { hostSignals } from "./hostname.js";
 
 function tlsStatus(ok, blocked, behindCloudflare) {
   if (ok) return "ok";
@@ -43,7 +44,7 @@ export async function quickCheck(host, port, browserIp, { env = {} } = {}) {
   const tls = status === "ok"
     ? { status, version: t.version, cipher: t.cipher, keyExchange: t.keyExchange, group: t.group, postQuantum: !!t.postQuantum, error: null, alert: null }
     : { status, version: null, cipher: null, keyExchange: null, group: null, postQuantum: false, error: status === "failed" ? (t.error || null) : null, alert: t.alert || null };
-  return { host, port, version: VERSION, generatedAt: new Date().toISOString(), tls, server, domain };
+  return { host, port, version: VERSION, generatedAt: new Date().toISOString(), tls, server, domain, hostSignals: hostSignals(host) };
 }
 
 // ───────────── /v1/audit ─────────────
@@ -64,6 +65,9 @@ async function serverAudit(dns, browserIp, cdn, env, lang) {
 const pickCert = (c, host, now) => ({
   subject: c.subject, issuer: c.issuer, serial: c.serial, notBefore: c.notBefore, notAfter: c.notAfter,
   daysLeft: c.notAfter ? Math.floor((new Date(c.notAfter) - now) / 86400000) : null,
+  issuedDaysAgo: c.notBefore ? Math.floor((now - new Date(c.notBefore)) / 86400000) : null,
+  lifetimeDays: c.notBefore && c.notAfter ? Math.round((new Date(c.notAfter) - new Date(c.notBefore)) / 86400000) : null,
+  sanCount: c.san.length, wildcard: c.san.some((n) => n.startsWith("*.")),
   key: c.key, signatureAlgorithm: c.signatureAlgorithm, san: c.san, ipSan: c.ipSan, sctEmbedded: c.sctEmbedded, mustStaple: c.mustStaple,
   validation: c.validation, selfIssued: c.selfIssued, hostnameMatches: hostMatches(host, c),
   sha256: c.sha256, spkiSha256: c.spkiSha256, ocspUrl: c.ocspUrl,
@@ -97,7 +101,7 @@ export async function fullAudit(host, port, browserIp, { env = {}, lang = "en", 
   const fail = (e) => ({ error: errMsg(e) });
 
   const tlsP = fullTLS(host, port).catch((e) => ({ tls: { reachable: false, error: errMsg(e) }, certs: [] }));
-  const httpP = httpAudit(host, port).catch((e) => ({ finalStatus: null, chain: [], headers: {}, cookies: [], httpRedirect: null, cdn: null, error: errMsg(e), tlsFetchFailed: false, certAcceptedByCloudflare: null }));
+  const httpP = httpAudit(host, port).catch((e) => ({ finalStatus: null, chain: [], headers: {}, cookies: [], httpRedirect: null, cdn: null, error: errMsg(e), tlsFetchFailed: false, certAcceptedByCloudflare: null, finalUrl: null, leaves: null, hsts: null, http3: false }));
   const dnsP = ipHost ? Promise.resolve(null) : dnsAudit(host).catch(fail);
   const serverP = Promise.all([dnsP, httpP])
     .then(([d, h]) => serverAudit(d && !d.error ? d : (ipHost ? { a: [host], aaaa: [] } : null), browserIp, h && h.cdn, env, lang))
@@ -122,9 +126,11 @@ export async function fullAudit(host, port, browserIp, { env = {}, lang = "en", 
     try { parsed.push(await parseCert(c)); } catch (e) { parsed.push({ error: "unparseable certificate: " + errMsg(e) }); }
   }
   const certificate = parsed[0] && !parsed[0].error ? pickCert(parsed[0], host, now) : null;
+  // HTTP/3 can be advertised by Alt-Svc (seen by httpAudit) or by the DNS HTTPS record.
+  if (http && dns && dns.https && (dns.https.alpn || []).includes("h3")) http.http3 = true;
 
   const report = {
-    host, port, registrableDomain: ipHost ? null : bd, version: VERSION, generatedAt: new Date(now).toISOString(), durationMs: 0,
+    host, port, registrableDomain: ipHost ? null : bd, hostSignals: hostSignals(host), version: VERSION, generatedAt: new Date(now).toISOString(), durationMs: 0,
     score: 0, grade: "F", summary: null, findings: [],
     tls, certificate, chain: parsed.map(pickChain), http,
     dns, dnsError: dnsRes && dnsRes.error ? dnsRes.error : null,

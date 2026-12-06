@@ -12,7 +12,7 @@
 <body>
 <div class="wrap">
   <header class="head">
-    <a class="logo" href="../report/report.html"><img src="../../assets/icons/icon32.png" width="24" height="24" alt=""><span>SITE<b>PASSPORT</b></span></a>
+    <a class="logo" href="../report/report.html"><img src="../../assets/icons/icon32.png" width="24" height="24" alt=""><span>Site<b>Passport</b></span></a>
     <h1 data-i18n="opt.title"></h1>
   </header>
 
@@ -49,6 +49,14 @@
     <h2 data-i18n="opt.notify"></h2>
     <div class="toggle-row"><div><div class="label" data-i18n="opt.notifyNewDomain"></div><div class="hint" data-i18n="opt.notifyNewDomainHint"></div></div><span class="switch"><input id="notifyNewDomain" type="checkbox"></span></div>
     <div class="toggle-row"><div><div class="label" data-i18n="opt.notifyInsecure"></div><div class="hint" data-i18n="opt.notifyInsecureHint"></div></div><span class="switch"><input id="notifyInsecure" type="checkbox"></span></div>
+    <div class="toggle-row"><div><div class="label" data-i18n="opt.notifyChanges"></div><div class="hint" data-i18n="opt.notifyChangesHint"></div></div><span class="switch"><input id="notifyChanges" type="checkbox"></span></div>
+    <div class="toggle-row"><div><div class="label" data-i18n="opt.notifyWatch"></div><div class="hint" data-i18n="opt.notifyWatchHint"></div></div><span class="switch"><input id="notifyWatch" type="checkbox"></span></div>
+  </section>
+
+  <section class="panel" id="watchPanel">
+    <div class="panel-head"><h2 data-i18n="opt.watch"></h2><button id="watchCheck" class="btn sm" type="button" hidden></button></div>
+    <p class="hint" data-i18n="opt.watchHint"></p>
+    <div id="watchList" class="watchlist"></div>
   </section>
 
   <section class="panel">
@@ -63,13 +71,14 @@
 
   <section class="panel">
     <h2 data-i18n="opt.data"></h2>
-    <div class="row"><button id="clearCache" class="btn" type="button" data-i18n="opt.clearCache"></button><button id="clearHistory" class="btn" type="button" data-i18n="opt.clearHistory"></button><span id="dataMsg" class="status-msg ok"></span></div>
+    <div class="row"><button id="clearCache" class="btn" type="button" data-i18n="opt.clearCache"></button><button id="clearHistory" class="btn" type="button" data-i18n="opt.clearHistory"></button><button id="forgetPassports" class="btn" type="button" data-i18n="opt.forgetPassports"></button><span id="dataMsg" class="status-msg ok"></span></div>
   </section>
 
   <section class="panel about">
     <h2 data-i18n="opt.about"></h2>
     <p><span data-i18n="opt.aboutText"></span> <span class="faint" id="ver"></span></p>
-    <div class="row"><a class="btn sm" id="srcLink" target="_blank" rel="noopener" data-i18n="opt.source"></a><a class="btn sm" id="policyLink" target="_blank" rel="noopener" data-i18n="opt.policy"></a><a class="btn sm" id="issueLink" target="_blank" rel="noopener" data-i18n="opt.report"></a></div>
+    <p class="hint" id="shortcuts"></p>
+    <div class="row"><a class="btn brand sm" id="starLink" target="_blank" rel="noopener" data-i18n="opt.star"></a><a class="btn sm" id="srcLink" target="_blank" rel="noopener" data-i18n="opt.source"></a><a class="btn sm" id="policyLink" target="_blank" rel="noopener" data-i18n="opt.policy"></a><a class="btn sm" id="issueLink" target="_blank" rel="noopener" data-i18n="opt.report"></a></div>
   </section>
 </div>
 <div class="savebar" id="savebar" role="status"></div>

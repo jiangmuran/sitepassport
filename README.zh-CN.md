@@ -1,11 +1,24 @@
 <p align="center">
-  <img src="brand/logo.png" alt="SitePassport 网站护照" width="420">
+  <img src="brand/logo.png" alt="SitePassport 网站护照" width="380">
 </p>
 
-<p align="center"><b>信任一个网站之前，先查验它的护照。</b><br>
-TLS 评级、证书、服务器所在地、域名年龄、钓鱼风险，一键看清。</p>
+<h3 align="center">信任一个网站之前，先验它的护照。</h3>
 
 <p align="center">
+TLS 评级 · 证书 · 服务器所在地 · 域名年龄 · 钓鱼与品牌冒充预警。<br>
+免费、开源、隐私优先：离开浏览器的只有域名。
+</p>
+
+<p align="center">
+  <a href="https://github.com/jiangmuran/sitepassport/actions/workflows/ci.yml"><img src="https://github.com/jiangmuran/sitepassport/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E8F6A" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/manifest-v3-0E8F6A" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/dependencies-0-0E8F6A" alt="零依赖">
+  <a href="https://github.com/jiangmuran/sitepassport/stargazers"><img src="https://img.shields.io/github/stars/jiangmuran/sitepassport?style=flat&color=0E8F6A" alt="Stars"></a>
+</p>
+
+<p align="center">
+  <a href="https://jiangmuran.github.io/sitepassport/?lang=zh"><b>官网</b></a> ·
   <a href="#安装">安装</a> ·
   <a href="docs/SELF_HOSTING.md">自部署</a> ·
   <a href="PRIVACY.md">隐私</a> ·
@@ -14,8 +27,10 @@ TLS 评级、证书、服务器所在地、域名年龄、钓鱼风险，一键�
 </p>
 
 <p align="center">
-  <img src="store/images/promo-marquee-1400x560-zh.png" alt="网站护照" width="100%">
+  <img src="brand/demo-zh.webp" alt="网站护照演示：工具栏结论、护照弹窗、完整报告" width="100%">
 </p>
+
+> ⭐ **如果网站护照帮你躲过了一次钓鱼，点个 Star 能让更多人发现它。**
 
 ## 为什么做这个
 
@@ -35,6 +50,7 @@ TLS 评级、证书、服务器所在地、域名年龄、钓鱼风险，一键�
 ## 功能
 
 - **每个网站都有工具栏结论**：图标本身变成绿、黄或红色，角标显示 `1.3`、`NEW`、`HTTP` 或 `IDN!`。
+- **品牌冒充预警**：`paypal.com.secure-verify.top`、`apple-support-id.net` 这类地址会直接变红，并标上 `FAKE`。
 - **钓鱼预警**：域名注册不到 30 天，或者地址混用了形近字符（punycode 同形攻击）时弹出通知。仿冒检测在本地完成，不需要服务器。
 - **完整安全报告**，覆盖这些检查：
   - TLS 各版本与弱套件、后量子支持
@@ -44,6 +60,9 @@ TLS 评级、证书、服务器所在地、域名年龄、钓鱼风险，一键�
   - SPF、DMARC
   - RDAP/WHOIS
   - 服务器网络归属
+- **“自上次访问以来有变化”**：常去的网站突然换了证书签发方、所在国家或网络运营商，会提醒你。多数情况是正常的 CDN 切换，但流量被劫持时也正是这个样子。
+- **关注列表**：把在意的网站加星标，每天自动复查，证书快过期、评级下降或突然变化时通知你。
+- **地址栏直达**：输入 `sp example.com` 直接打开完整报告。
 - **DNS 劫持检测（可选）**：对比浏览器实际连接的 IP 和公共 DNS 的解析结果。
 - **分享与徽章**：下载护照分享卡片，或者在 README 里嵌入实时评级徽章。
 - **右键任意链接 →“用网站护照检查这个链接”**。
@@ -56,9 +75,21 @@ TLS 评级、证书、服务器所在地、域名年龄、钓鱼风险，一键�
   <img src="store/screenshots/zh/3.png" width="49%"> <img src="store/screenshots/zh/5.png" width="49%">
 </p>
 
+## 和别的工具有什么不同？
+
+| | 浏览器小锁 | 在线 SSL 检测网站 | **网站护照** |
+|---|:---:|:---:|:---:|
+| 每个网站自动检查 | ✅ | ❌ | ✅ |
+| 告诉你服务器在哪、谁在运营 | ❌ | 部分 | ✅ |
+| 域名年龄、仿冒地址、品牌冒充预警 | ❌ | ❌ | ✅ |
+| TLS 版本、后量子、安全头、DNS、邮件安全 | ❌ | ✅（一次查一个） | ✅ |
+| 熟悉的网站突然变了会提醒 | ❌ | ❌ | ✅ |
+| 开源，服务器可以自己部署 | – | ❌ | ✅ |
+
 ## 安装
 
-- **Chrome 应用商店**：即将上架。
+- **Chrome 应用商店**：审核中，即将上架。点 ⭐ Star 或 *Watch → Releases*，上架时会收到通知。
+- **Edge 加载项商店**：即将上架。
 - **从源码安装**：下载本仓库，打开 `chrome://extensions`，开启“开发者模式”，点“加载已解压的扩展程序”，选择 `extension/` 文件夹。
 
 支持 Chrome、Edge、Brave、Arc 等 Chromium 内核浏览器（116 及以上）。
@@ -103,3 +134,7 @@ npx wrangler secret put AUTH_TOKEN      # 可选：设为私有
 ## 许可
 
 [MIT](LICENSE)
+
+## Star 趋势
+
+<a href="https://star-history.com/#jiangmuran/sitepassport&Date"><img src="https://api.star-history.com/svg?repos=jiangmuran/sitepassport&type=Date" alt="Star 趋势" width="600"></a>

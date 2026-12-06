@@ -1,7 +1,7 @@
 {
   "name": "sitepassport",
   "private": true,
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "SitePassport: a browser extension and Cloudflare Worker that show any website's security passport.",
   "license": "MIT",
   "type": "module",

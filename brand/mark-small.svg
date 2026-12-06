@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- Simplified mark for 16/32 px: forest booklet + gold seal ring + check. -->
-  <defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#13785A"/><stop offset="1" stop-color="#074332"/></linearGradient></defs>
-  <rect x="4" y="1" width="24" height="30" rx="5" fill="url(#c)"/>
-  <circle cx="16" cy="14" r="7.2" fill="none" stroke="#E4C57F" stroke-width="2.6"/>
-  <path d="M12.6 14.2l2.4 2.4 4.2-4.6" fill="none" stroke="#E4C57F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="11" y="24.5" width="10" height="2.4" rx="1.2" fill="#E4C57F" opacity=".9"/>
+  <!-- Simplified mark for 16/32 px: jade booklet + white seal ring + check. -->
+  <defs><linearGradient id="c" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#35C892"/><stop offset="1" stop-color="#0B8462"/></linearGradient></defs>
+  <rect x="4" y="1" width="24" height="30" rx="6" fill="url(#c)"/>
+  <circle cx="16" cy="14" r="7" fill="none" stroke="#fff" stroke-width="2.5"/>
+  <path d="M12.7 14.2l2.3 2.3 4.1-4.5" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="11.5" y="24.5" width="9" height="2.3" rx="1.15" fill="#fff" opacity=".85"/>
 </svg>

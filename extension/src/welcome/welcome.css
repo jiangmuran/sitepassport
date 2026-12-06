@@ -1,22 +1,28 @@
 body { min-height: 100vh; }
-.hero-bg { position: absolute; inset: 0 0 auto 0; height: 760px; z-index: -1; background: radial-gradient(50% 70% at 80% 20%, rgba(79, 209, 161, .18), transparent 70%), linear-gradient(150deg, #04100b 0%, #0a2a1f 55%, #0f3b2c 100%); -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
-.hero-bg::after { content: ""; position: absolute; inset: 0; background: #4fd1a1; opacity: .12; -webkit-mask: url("../../assets/guilloche.svg") right center / cover no-repeat; mask: url("../../assets/guilloche.svg") right center / cover no-repeat; }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px 40px; }
-.intro { color: #f4f1e6; }
-.logo { display: inline-flex; align-items: center; gap: 10px; font: 800 24px/1 var(--display); letter-spacing: .06em; }
-.logo { color: #f4f1e6; }
-.logo b { color: #d9bc7e; }
-h1 { font: 800 52px/1 var(--display); letter-spacing: .01em; margin: 26px 0 14px; text-transform: uppercase; }
-.lead { font-size: 15.5px; line-height: 1.6; color: rgba(244,241,230,.76); margin: 0; max-width: 520px; }
-.feats { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 14px; }
-.feats li { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; background: var(--surface); color: var(--ink); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-2); border: 1px solid var(--line); }
-.feats b { display: block; font-size: 14px; }
-.feats span:not(.f-ico) { color: var(--ink-2); font-size: 13px; }
-.f-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-bg); color: var(--brand); }
-.demo { align-self: start; margin-top: 90px; display: grid; gap: 10px; transform: rotate(1.5deg); }
-.demo .passport { box-shadow: var(--shadow-2); }
-.setup { grid-column: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow-2); align-self: start; }
-.setup h2 { margin: 0 0 4px; font-size: 17px; }
-.btn.big { width: 100%; height: 46px; font-size: 15px; margin-top: 12px; border-radius: 12px; }
+.hero-bg { position: absolute; inset: 0 0 auto 0; height: 820px; z-index: -1; overflow: hidden;
+  background: radial-gradient(60% 70% at 85% 10%, #d5f3e4 0%, rgba(213, 243, 228, 0) 70%), radial-gradient(40% 50% at 10% 0%, #ecf8f1 0%, rgba(236, 248, 241, 0) 70%);
+  -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: var(--brand); opacity: .045; -webkit-mask: url("../../assets/guilloche.svg") right -120px center / auto 120% no-repeat; mask: url("../../assets/guilloche.svg") right -120px center / auto 120% no-repeat; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 44px 28px 72px; display: grid; grid-template-columns: 1.08fr 1fr; gap: 28px 56px; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 650 19px/1 var(--text); letter-spacing: -.02em; color: var(--ink); }
+.logo b { color: var(--wordmark); font-weight: 650; }
+.kicker { display: flex; width: fit-content; align-items: center; gap: 8px; margin-top: 44px; padding: 5px 12px 5px 6px; border-radius: 99px; background: var(--surface); box-shadow: var(--shadow-1), 0 0 0 1px var(--line); font-size: 12px; font-weight: 520; color: var(--ink-2); }
+.kicker i { font-style: normal; padding: 2px 8px; border-radius: 99px; background: var(--brand-bg); color: var(--brand); font-weight: 600; }
+h1 { font: 400 68px/1 var(--display); letter-spacing: -.025em; margin: 18px 0 18px; color: var(--ink); text-wrap: balance; }
+h1 em { font-style: italic; color: var(--brand); }
+:lang(zh-CN) h1, :lang(zh) h1 { font-family: var(--text); font-weight: 700; font-size: 54px; letter-spacing: -.01em; line-height: 1.1; }
+:lang(zh-CN) h1 em, :lang(zh) h1 em { font-style: normal; }
+.lead { font-size: 16px; line-height: 1.65; color: var(--ink-2); margin: 0; max-width: 500px; text-wrap: pretty; }
+.feats { list-style: none; padding: 0; margin: 36px 0 0; display: grid; gap: 4px; }
+.feats li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: start; padding: 12px 4px; border-top: 1px solid var(--line); }
+.feats li:first-child { border-top: 0; }
+.feats b { display: block; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 2px; }
+.feats span:not(.f-ico) { color: var(--ink-2); font-size: 13px; line-height: 1.55; }
+.f-ico { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--surface); color: var(--brand); box-shadow: var(--shadow-1), 0 0 0 1px var(--line); }
+.demo { align-self: start; margin-top: 96px; display: grid; gap: 12px; transform: rotate(1.2deg); }
+.demo .passport { box-shadow: var(--shadow-3), 0 0 0 1px var(--paper-edge); }
+.setup { grid-column: 2; background: var(--surface); border-radius: var(--radius-l); padding: 24px 26px; box-shadow: var(--shadow-2), 0 0 0 1px var(--line); align-self: start; }
+.setup h2 { margin: 0 0 4px; font: 400 28px/1.1 var(--display); letter-spacing: -.01em; }
+.btn.big { width: 100%; height: 48px; font-size: 15px; margin-top: 14px; border-radius: 14px; }
 .center { text-align: center; margin: 12px 0 0; }
-@media (max-width: 880px) { .wrap { grid-template-columns: 1fr; } .setup { grid-column: auto; } .demo { margin-top: 0; } }
+@media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } .setup { grid-column: auto; } .demo { margin-top: 0; } h1 { font-size: 52px; } }

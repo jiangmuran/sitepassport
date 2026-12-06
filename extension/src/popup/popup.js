@@ -4,21 +4,42 @@ import { getSettings, isExcluded } from "../shared/settings.js";
 import { setLang, t, applyI18n } from "../shared/i18n.js";
 import { parseTarget, auditTarget, checkable } from "../shared/target.js";
 import { verdict } from "../shared/verdict.js";
-import { verdictBanner, passportModel, passportCard, routeLine, issueItem, faviconUrl } from "../shared/ui.js";
+import { verdictBanner, passportModel, passportCard, routeLine, issueItem, faviconUrl, changeNotice, syncWatchButton } from "../shared/ui.js";
 
 const app = $("#app");
 const SEV = ["critical", "high", "medium", "low"];
 let tab, target, settings;
+let info = {}, lastArgs = null, lastAudit = null; // info: { change, watched } from the background
 const send = (msg) => chrome.runtime.sendMessage(msg);
 const reportUrl = (extra = "") => chrome.runtime.getURL("src/report/report.html") + extra;
 
 function openTab(url) { chrome.tabs.create({ url, index: tab ? tab.index + 1 : undefined, openerTabId: tab ? tab.id : undefined }); window.close(); }
 
-function empty(ico, title, body, btnText, onClick) {
+function empty(ico, title, body, btnText, onClick, tip) {
   app.replaceChildren(h("div", { class: "empty" },
     h("div", { style: "color:var(--brand)" }, icon(ico, 30)),
     h("h2", {}, title), h("p", {}, body),
-    btnText ? h("button", { class: "btn brand", type: "button", onclick: onClick }, btnText) : null));
+    btnText ? h("button", { class: "btn brand", type: "button", onclick: onClick }, btnText) : null,
+    tip ? h("p", { class: "hint tip" }, tip) : null));
+}
+
+// ── "changed since your last visit" + watchlist ──
+async function refreshInfo() {
+  info = (await send({ type: "siteInfo", url: tab.url })) || {};
+  syncWatchButton($("#watch"), !!info.watched);
+}
+async function dismissChange() {
+  await send({ type: "dismissChange", url: tab.url });
+  info.change = null;
+  if (lastArgs) render(lastArgs);
+}
+async function toggleWatch() {
+  const btn = $("#watch");
+  btn.disabled = true;
+  const r = await send({ type: "watch", url: tab.url, on: !info.watched, audit: lastAudit });
+  btn.disabled = false;
+  if (r && !r.error) info.watched = !!r.watched;
+  syncWatchButton(btn, !!info.watched);
 }
 
 function issuesCard(audit, auditError) {
@@ -35,7 +56,10 @@ function issuesCard(audit, auditError) {
     list.length > top.length ? h("div", { class: "more" }, t("popup.more", { n: list.length - top.length })) : null);
 }
 
-function render({ quick, audit, quickError, auditError, loadingQuick, loadingAudit, pop }) {
+function render(args) {
+  lastArgs = { ...args, pop: false };
+  const { quick, audit, quickError, auditError, loadingQuick, loadingAudit, pop } = args;
+  if (audit) lastAudit = audit;
   const v = verdict(target, quick, audit);
   let level = v.level;
   if (loadingQuick && !quick) level = "pending";
@@ -45,6 +69,7 @@ function render({ quick, audit, quickError, auditError, loadingQuick, loadingAud
   const sub = err ? t("err." + err.code) : (level === "pending" ? "" : undefined);
   app.replaceChildren(
     verdictBanner(err ? "unknown" : level, v.reasons, sub !== undefined ? { sub } : {}),
+    info.change ? changeNotice(info.change, { onDismiss: dismissChange }) : "",
     passportCard(m, { favicon: faviconUrl(tab.url, 32), loadingQuick: loadingQuick && !quick, loadingAudit: loadingAudit && !audit, pop }),
     h("div", { class: "route-card" }, routeLine(m, { pending: loadingQuick && !quick })),
     issuesCard(audit, !audit && !loadingAudit ? auditError : null),
@@ -61,15 +86,18 @@ async function openFull() {
 async function load(fresh) {
   const st = (await send({ type: "state", url: tab.url, tabId: tab.id })) || {};
   let quick = fresh ? null : st.quick, audit = fresh ? null : st.audit;
+  await refreshInfo();
   if (audit) return render({ quick, audit });
   render({ quick, audit: null, loadingQuick: !quick, loadingAudit: true });
   const qp = quick ? Promise.resolve(quick) : send({ type: "quick", url: tab.url, tabId: tab.id, fresh });
   const ap = send({ type: "audit", url: tab.url, tabId: tab.id, fresh });
   let q = await qp, a = null, qe = null, ae = null;
   if (!q || q.error) { qe = (q && q.error) || { code: "network" }; q = null; }
+  await refreshInfo(); // a fresh result may have revealed a change
   render({ quick: q, audit: null, quickError: qe, loadingAudit: true });
   a = await ap;
   if (!a || a.error) { ae = (a && a.error) || { code: "network" }; a = null; }
+  await refreshInfo();
   render({ quick: q, audit: a, quickError: qe, auditError: ae, pop: !!a });
 }
 
@@ -86,9 +114,11 @@ async function load(fresh) {
   [tab] = forced ? [await chrome.tabs.get(Number(forced))] : await chrome.tabs.query({ active: true, currentWindow: true });
   const page = tab && parseTarget(tab.url || "");
   target = page && { ...auditTarget(tab.url), scheme: page.scheme };
-  if (!page) return empty("search", t("popup.notWeb.title"), t("popup.notWeb.body"), t("popup.notWeb.btn"), () => openTab(reportUrl()));
+  if (!page) return empty("search", t("popup.notWeb.title"), t("popup.notWeb.body"), t("popup.notWeb.btn"), () => openTab(reportUrl()), t("tip.omnibox"));
   if (!checkable(target)) return empty("lock", t("popup.private.title"), t("popup.private.body"));
   if (isExcluded(settings, target.host)) return empty("shield", t("popup.excluded.title"), t("popup.excluded.body"), t("popup.excluded.btn"), () => { chrome.runtime.openOptionsPage(); window.close(); });
   if (!settings.configured) return empty("server", t("v.unknown"), t("err.not_configured"), t("popup.openSettings"), () => { chrome.runtime.openOptionsPage(); window.close(); });
+  $("#watch").hidden = false;
+  $("#watch").addEventListener("click", toggleWatch);
   load(false);
 })();

@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="promo.css">
 <style>
-.headline { font-size: 60px; }
+.headline { font-size: 68px; }
 .stage { width: 1400px; height: 560px; display: grid; grid-template-columns: 520px 1fr; gap: 36px; padding: 60px 60px; box-sizing: border-box; align-items: center; }
 .left { display: grid; gap: 24px; }
 .right { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: center; }
@@ -11,7 +11,7 @@
 </style></head><body>
 <div class="stage" data-theme="light">
   <div class="left">
-    <div class="wordmark"><img src="../../brand/mark.svg" width="44" height="44" alt=""><span>SITE<b>PASSPORT</b></span></div>
+    <div class="wordmark"><img src="../../brand/mark.svg" width="44" height="44" alt=""><span>Site<b>Passport</b></span></div>
     <h1 class="headline" id="h"></h1>
     <p class="lede" id="s"></p>
     <div class="pills" id="pills"></div>
@@ -22,11 +22,11 @@
 import { goodCard, badCard, goodBanner, badBanner, lang } from "./promo.js";
 import { icon } from "../../extension/src/shared/dom.js";
 const zh = lang === "zh_CN";
-document.getElementById("h").innerHTML = zh ? "信任网站之前<br><em>先查它的护照</em>" : "Check any website's<br><em>passport</em> first";
+document.getElementById("h").innerHTML = zh ? "信任一个网站前<br><em>先验它的护照</em>" : "Check any website's <em>passport</em> before you trust it";
 document.getElementById("s").textContent = zh ? "TLS 评级、证书、服务器所在地、域名年龄和钓鱼风险，一眼看清。" : "TLS grade, certificate, server location, domain age and phishing red flags — at a glance.";
 const pills = zh ? [["alert","钓鱼预警"],["globe","服务器所在地"],["lock","后量子 TLS"],["shield","开源 · 可自部署"]] : [["alert","Phishing alerts"],["globe","Server location"],["lock","Post-quantum TLS"],["shield","Open source · self-hostable"]];
 for (const [i, s] of pills) { const p = document.createElement("span"); p.className = "pill"; p.append(icon(i, 16), s); document.getElementById("pills").append(p); }
 document.getElementById("c1").append(goodBanner(), goodCard());
 document.getElementById("c2").append(badBanner(), badCard());
-document.documentElement.dataset.theme = "light";
+document.documentElement.dataset.theme = "light"; if (zh) document.body.classList.add("zh");
 </script></body></html>

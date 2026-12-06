@@ -1,6 +1,6 @@
 # SitePassport Privacy Policy
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-06 (version 4.1)_
 
 SitePassport is a browser extension that shows a website's security "passport": TLS version, certificate, server location, domain age and related checks. Browsers don't expose TLS details to extensions, so the checks run on a small server. That is either the official SitePassport server or one you host yourself.
 
@@ -12,6 +12,7 @@ When a site is checked, the extension sends the check server:
 |---|---|---|
 | **Hostname and port** (e.g. `example.com`, `443`) | When you open a site with *Check sites automatically* on (default after onboarding), or when you open the popup or report | The server needs it to connect to the site and look up its DNS, certificate and domain records. |
 | **IP address your browser connected to** | Only if you turn on *Compare with the IP your browser really used* | To show the exact server you reached and to detect DNS tampering. |
+| **Hostnames on your watchlist** | About once a day, in the background, only for sites you chose to *Watch* | To re-check them and warn you about expiring certificates, grade drops or sudden changes. Remove a site from the watchlist to stop this. |
 | **Language preference** (`en` / `zh-CN`) | With full reports | For localized place names. |
 | **Extension version** | Every request (`X-SitePassport-Client` header) | Compatibility. |
 
@@ -32,7 +33,16 @@ The extension never checks:
 
 ## Data stored in your browser
 
-Settings, a short history of sites you opened full reports for (up to 40, which you can clear in Settings), and session caches that are cleared when the browser closes. Nothing is synced.
+All of this stays on your device and is never synced or uploaded:
+
+- your settings
+- a short history of sites you opened full reports for (up to 40)
+- a compact "last seen passport" per site, so SitePassport can tell you when a site changed since your last visit. It holds the certificate issuer, country, network and TLS version, for up to 500 sites.
+- your watchlist (up to 100 sites)
+- a counter of how many checks you've run, used only to show a one-time "star us on GitHub" card
+- session caches that are cleared when the browser closes
+
+You can clear the history, the remembered passports and the watchlist in Settings. Uninstalling the extension deletes everything.
 
 ## Self-hosting
 
@@ -44,7 +54,8 @@ In *Settings → Check server → Self-hosted* you can point the extension at yo
 |---|---|
 | `tabs` | Reading the current tab's URL to show the toolbar verdict. |
 | `storage` | Settings, cache and history. |
-| `notifications` | Optional alerts for brand-new or look-alike domains. |
+| `notifications` | Optional alerts for brand-new or look-alike domains, sudden changes, and watchlist warnings. |
+| `alarms` | The daily re-check of sites on your watchlist. |
 | `contextMenus` | "Check this link with SitePassport". |
 | `favicon` | Showing the site's icon on its passport. |
 | `webRequest` + all sites *(optional, asked only when you enable it)* | Reading only the IP address of the main page's connection. |

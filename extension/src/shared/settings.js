@@ -9,6 +9,8 @@ export const DEFAULTS = {
   badgeMode: "tls",        // "tls" | "country" | "grade-only"
   notifyNewDomain: true,
   notifyInsecure: false,
+  notifyChanges: true,     // a site's certificate issuer / country changed (sites visited 3+ times, or watched)
+  notifyWatch: true,       // watchlist alerts: expiring certificate, grade drop, unreachable
   excluded: [],            // hostnames / suffixes never sent to the server
   theme: "system",         // "system" | "light" | "dark"
   language: "auto",        // "auto" | "en" | "zh_CN"

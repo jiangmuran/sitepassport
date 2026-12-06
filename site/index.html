@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SitePassport · Check any website's passport before you trust it</title>
+<meta name="description" content="A free, open-source browser extension that shows every website's passport: TLS grade, certificate, server location, domain age and phishing red flags.">
+<meta property="og:title" content="SitePassport">
+<meta property="og:description" content="Check any website's passport before you trust it.">
+<meta property="og:image" content="assets/store/social-1280x640.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icons/icon32.png">
+<link rel="stylesheet" href="assets/styles/tokens.css">
+<link rel="stylesheet" href="assets/styles/components.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="nav">
+  <div class="in">
+    <a class="logo" href="#"><img src="assets/icons/icon48.png" width="28" height="28" alt=""><span>Site<b>Passport</b></span></a>
+    <nav>
+      <a href="#fields" data-en="What it shows" data-zh="能看到什么"></a>
+      <a href="#privacy" data-en="Privacy" data-zh="隐私"></a>
+      <a href="#selfhost" data-en="Self-host" data-zh="自部署"></a>
+      <a href="#faq" data-en="FAQ" data-zh="常见问题"></a>
+      <button class="lang" id="lang" type="button">中文</button>
+      <a class="btn sm" href="https://github.com/jiangmuran/sitepassport"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="in">
+      <div class="copy">
+        <div class="kicker"><i>4.1</i><span data-en="Free · open source · private by design" data-zh="免费 · 开源 · 隐私优先"></span></div>
+        <h1 data-en="Check any website's *passport* before you trust it." data-zh="信任一个网站前，<br>先*验它的护照*。"></h1>
+        <p class="lede" data-en="The padlock only says the connection is encrypted. SitePassport tells you where the server really is, who runs it, how old the domain is, who vouches for its certificate, and whether anything looks like phishing." data-zh="浏览器的小锁只能说明连接加密了。网站护照告诉你更多：服务器到底在哪、谁在运营、域名有多老、谁为它的证书担保，以及它像不像钓鱼网站。"></p>
+        <div class="cta">
+          <a class="btn primary big" id="install" href="https://github.com/jiangmuran/sitepassport#install"><span data-en="Add to Chrome — it's free" data-zh="添加到 Chrome，免费"></span></a>
+          <a class="btn big" href="https://github.com/jiangmuran/sitepassport"><span data-en="View source" data-zh="查看源码"></span></a>
+        </div>
+        <p class="fine" data-en="Chrome, Edge, Brave, Arc and other Chromium browsers · English & 简体中文" data-zh="支持 Chrome、Edge、Brave、Arc 等 Chromium 内核浏览器 · 中文与英文"></p>
+      </div>
+      <div class="shots">
+        <img class="shot a" data-src-en="shots/en/popup-github-com.webp" data-src-zh="shots/zh/popup-github-com.webp" alt="" width="380">
+        <img class="shot b" data-src-en="shots/en/popup-expired-badssl-com.webp" data-src-zh="shots/zh/popup-expired-badssl-com.webp" alt="" width="380">
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="fields">
+    <div class="in">
+      <p class="eyebrow" data-en="What a passport tells you" data-zh="一本护照告诉你什么"></p>
+      <h2 data-en="Six facts that *matter*, in plain words." data-zh="六个*真正重要*的事实，用大白话讲清楚。"></h2>
+      <div class="grid6">
+        <article><span class="ico" data-icon="globe"></span><h3 data-en="Server location" data-zh="服务器所在地"></h3><p data-en="The country and city of the server you actually reached, not just where the company says it is." data-zh="你实际连到的服务器在哪个国家、哪个城市，而不是公司声称的地方。"></p></article>
+        <article><span class="ico" data-icon="server"></span><h3 data-en="Operated by" data-zh="运营方"></h3><p data-en="Cloud, CDN, data center or a home connection: AWS, Cloudflare, Alibaba Cloud and more." data-zh="云服务、CDN、机房还是家用宽带：AWS、Cloudflare、阿里云……"></p></article>
+        <article><span class="ico" data-icon="clock"></span><h3 data-en="Domain age" data-zh="域名年龄"></h3><p data-en="Brand-new domains are the number-one phishing signal. You'll know before you type a password." data-zh="新注册的域名是钓鱼网站的头号特征。输入密码之前你就会知道。"></p></article>
+        <article><span class="ico" data-icon="lock"></span><h3 data-en="Connection" data-zh="连接"></h3><p data-en="TLS 1.3 or older, forward secrecy, and whether it's ready for the post-quantum era." data-zh="TLS 1.3 还是更旧的版本、前向保密，以及是否已经支持后量子加密。"></p></article>
+        <article><span class="ico" data-icon="id"></span><h3 data-en="Certificate" data-zh="证书"></h3><p data-en="Who vouches for the site, how strongly, and until when." data-zh="谁为这个网站担保、担保等级多高、到什么时候为止。"></p></article>
+        <article><span class="ico" data-icon="alert"></span><h3 data-en="Look-alikes" data-zh="仿冒地址"></h3><p data-en="Addresses that mix look-alike letters, like a Cyrillic “а” in apple.com, are caught locally." data-zh="地址里混入形近字符（比如 apple 中的西里尔字母“а”）会在本地被识别出来。"></p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="in">
+      <div>
+        <p class="eyebrow" data-en="The full report" data-zh="完整报告"></p>
+        <h2 data-en="Sixty passive checks, one *stamp*." data-zh="六十多项被动检查，汇成一枚*印章*。"></h2>
+        <ul class="ticks">
+          <li data-en="TLS versions, weak ciphers and post-quantum key exchange" data-zh="TLS 各版本、弱加密套件、后量子密钥交换"></li>
+          <li data-en="Certificate chain, transparency and expiry" data-zh="证书链、证书透明度与有效期"></li>
+          <li data-en="HSTS, CSP, cookies and other security headers" data-zh="HSTS、CSP、Cookie 等安全头"></li>
+          <li data-en="DNS: CAA, DNSSEC, ECH · Email: SPF, DMARC" data-zh="DNS：CAA、DNSSEC、ECH · 邮件：SPF、DMARC"></li>
+          <li data-en="Registration data (RDAP / WHOIS) and server network" data-zh="注册信息（RDAP / WHOIS）与服务器网络归属"></li>
+          <li data-en="Share card and a live grade badge for site owners" data-zh="可下载的分享卡片，以及站长可用的实时评级徽章"></li>
+        </ul>
+      </div>
+      <img class="wide-shot" data-src-en="shots/en/report.webp" data-src-zh="shots/zh/report.webp" alt="">
+    </div>
+  </section>
+
+  <section class="band" id="privacy">
+    <div class="in privacy">
+      <div>
+        <p class="eyebrow" data-en="Private by design" data-zh="隐私优先"></p>
+        <h2 data-en="Only the *hostname* ever leaves your browser." data-zh="离开浏览器的，*只有域名*。"></h2>
+        <p class="lede" data-en="Never full URLs, page content, cookies or history. Private and local addresses are never checked, and you can exclude any site. No accounts, no tracking, no ads." data-zh="从不发送完整网址、网页内容、Cookie 或浏览记录。内网和本地地址永远不检测，任何网站都可以排除。不需要账号，没有追踪，没有广告。"></p>
+        <a class="more" href="https://github.com/jiangmuran/sitepassport/blob/main/PRIVACY.md" data-en="Read the privacy policy →" data-zh="阅读隐私政策 →"></a>
+      </div>
+      <div class="flow">
+        <div class="node"><span data-en="Your browser" data-zh="你的浏览器"></span><code>github.com</code></div>
+        <div class="arrow"></div>
+        <div class="node"><span data-en="Check server" data-zh="检测服务器"></span><code data-en="handshake · DNS · RDAP" data-zh="握手 · DNS · RDAP"></code></div>
+        <div class="arrow"></div>
+        <div class="node"><span data-en="Back to you" data-zh="返回给你"></span><code data-en="a passport, as JSON" data-zh="一本护照（JSON）"></code></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="selfhost">
+    <div class="in selfhost">
+      <div>
+        <p class="eyebrow" data-en="Your server, your rules" data-zh="你的服务器，你说了算"></p>
+        <h2 data-en="Free official server, or *your own* in five minutes." data-zh="官方服务器免费用，也能五分钟*自己部署*。"></h2>
+        <p class="lede" data-en="The checker is a single, dependency-free Cloudflare Worker. Deploy it to your own account, optionally lock it with a token, and switch to it in Settings." data-zh="检测服务是一个零依赖的 Cloudflare Worker。部署到你自己的账号，可以加令牌设为私有，然后在设置里一键切换。"></p>
+        <a class="more" href="https://github.com/jiangmuran/sitepassport/blob/main/docs/SELF_HOSTING.md" data-en="Self-hosting guide →" data-zh="自部署指南 →"></a>
+      </div>
+      <pre class="term"><span class="c"># 1 · deploy</span>
+cd server &amp;&amp; npm install &amp;&amp; npx wrangler deploy
+<span class="c"># 2 · optional: make it private</span>
+npx wrangler secret put AUTH_TOKEN
+<span class="c"># 3 · SitePassport → Settings → Self-hosted</span></pre>
+    </div>
+  </section>
+
+  <section class="band" id="faq">
+    <div class="in faq">
+      <h2 data-en="Questions" data-zh="常见问题"></h2>
+      <details><summary data-en="Is it free?" data-zh="收费吗？"></summary><p data-en="Yes. The extension and the server are MIT-licensed open source, and the official server is free to use." data-zh="免费。扩展和服务端都以 MIT 协议开源，官方服务器免费使用。"></p></details>
+      <details><summary data-en="Why does it need a server at all?" data-zh="为什么需要服务器？"></summary><p data-en="Browsers don't let extensions see TLS details such as protocol versions or the certificate chain. A small server performs a normal, passive TLS handshake and DNS lookups and reports what it saw." data-zh="浏览器不允许扩展读取 TLS 细节（协议版本、证书链等）。小服务器替你做一次普通的、被动的 TLS 握手和 DNS 查询，再把结果告诉你。"></p></details>
+      <details><summary data-en="Does a good grade mean a site is trustworthy?" data-zh="评级高就代表网站可信吗？"></summary><p data-en="No. It means the connection and setup are sound. A well-configured site can still be a scam, which is why SitePassport also shows domain age, location and look-alike warnings, so you can judge for yourself." data-zh="不一定。评级高说明连接和配置靠谱，但配置良好的网站也可能是骗局。所以网站护照同时展示域名年龄、所在地和仿冒预警，帮你自己判断。"></p></details>
+      <details><summary data-en="Why does a Cloudflare site say “not measured”?" data-zh="为什么 Cloudflare 上的网站显示“未实测”？"></summary><p data-en="Cloudflare Workers can't open raw TLS connections into Cloudflare's own network. Those sites show Cloudflare's default (TLS 1.3) and are clearly marked. Every other check runs normally." data-zh="Cloudflare Worker 无法直接与 Cloudflare 自己的网络建立 TLS 连接。这类网站按 Cloudflare 默认配置（TLS 1.3）显示，并明确标注。其他检查照常进行。"></p></details>
+      <details><summary data-en="Which browsers are supported?" data-zh="支持哪些浏览器？"></summary><p data-en="Chrome 116+ and other Chromium browsers: Edge, Brave, Arc, Opera and Vivaldi." data-zh="Chrome 116 及以上，以及 Edge、Brave、Arc、Opera、Vivaldi 等 Chromium 内核浏览器。"></p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="in">
+    <a class="logo" href="#"><img src="assets/icons/icon32.png" width="22" height="22" alt=""><span>Site<b>Passport</b></span></a>
+    <span class="faint" data-en="MIT licensed · made for people who click links" data-zh="MIT 开源 · 写给每一个会点链接的人"></span>
+    <span><a href="https://github.com/jiangmuran/sitepassport">GitHub</a> · <a href="https://github.com/jiangmuran/sitepassport/blob/main/PRIVACY.md" data-en="Privacy" data-zh="隐私"></a> · <a href="https://github.com/jiangmuran/sitepassport/blob/main/docs/API.md">API</a></span>
+  </div>
+</footer>
+<script type="module" src="site.js"></script>
+</body>
+</html>

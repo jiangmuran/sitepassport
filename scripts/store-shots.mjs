@@ -21,7 +21,7 @@ const SETS = {
     { img: "share-card.png", w: 740, h: "Got an A+?<br><em>Show it off</em>", s: "Download a share card or embed a live grade badge in your README." },
     { img: "options.png", w: 680, crop: 640, h: "Free server.<br><em>Or your own.</em>", s: "Use the free official server, or deploy the open-source Cloudflare Worker in five minutes. Only hostnames are ever sent." },
   ] },
-  zh: { dir: "zh_CN-dark", shots: [
+  zh: { dir: "zh_CN-light", shots: [
     { img: "popup-github-com.png", w: 380, h: "每个网站的<br><em>护照</em>，一点就看", s: "服务器在哪、谁在运营、域名多老、证书和 TLS，用大白话讲清楚。" },
     { img: "popup-expired-badssl-com.png", w: 380, h: "输入密码前<br><em>先亮红灯</em>", s: "新注册域名、仿冒地址、过期证书、弱加密，工具栏图标直接提醒。" },
     { img: "report.png", w: 1152, layout: "wide", crop: 660, h: "完整的<em>安全护照</em>", s: "TLS 版本与后量子密钥交换、证书、服务器、域名、安全头、DNS 和邮件安全。" },

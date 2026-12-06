@@ -18,41 +18,45 @@ The metaphor carries the brand. Don't stretch it any further than this; plain la
 
 ## Mark
 
-`brand/mark.svg`: a **forest-green passport booklet** with a **champagne-gold** verified seal and a thin gold foil frame, like the stamped emblem on a real passport cover. The toolbar icon is redrawn on every tab (`extension/src/background/icon.js`):
+`brand/mark.svg` is a **jade passport booklet** with a white verified seal: a soft top-left sheen, a hairline highlight and a spine line. It reads like an app icon and works on white and on mint.
 
-- Default (no verdict yet): forest cover with a gold seal.
-- Verdicts: the cover takes the status color (bright green / amber / red / grey) with a white ✓ ! × or ···, so a verdict never looks like the brand.
+The toolbar icon is redrawn per tab by `extension/src/background/icon.js`:
+- **Verdicts** are solid fills (green `#1FA863`, amber `#E0930F`, red `#E5484D`, grey `#93A39A`) with a white ✓ ! × or ···.
+- **No verdict yet** is a pale mint booklet with a jade glyph, so it can never be mistaken for "safe".
 
-The simplified 16/32 px version is `brand/mark-small.svg`. `brand/logo.svg` is for light backgrounds and `brand/logo-dark.svg` for dark ones.
+`brand/mark-small.svg` is the 16/32 px cut. `brand/logo.svg` is for light backgrounds and `brand/logo-dark.svg` for dark ones.
 
-## Color: "Forest & Champagne"
+## Color: "Mint Atelier"
+
+Light, airy and quiet: porcelain surfaces, a breath of mint light, jade as the **only** brand color, and green-black ink. There's no gold and there are no dark hero blocks. Premium comes from restraint, whitespace and type, not from heavy color.
 
 | token | light | dark | use |
 |---|---|---|---|
-| `--forest` | `#06140F` → `#0F3A2B` | same | hero backgrounds, share card, store art (gradient) |
-| `--brand` | `#0B6E4F` emerald | `#4FD1A1` mint | brand, links, primary actions, focus |
-| `--gold` | `#A8843F` | `#D9BC7E` champagne | foil details: wordmark accent on dark, passport frame, "SitePassport" label, headline highlights |
-| `--ink` | `#0A1F17` forest black | `#EBF3EE` | text, primary buttons |
-| `--paper` | `#FAF8F0` ivory | `#10221A` | passport page |
-| `--bg` | `#EDF1EE` sage grey | `#050F0B` | page background |
-| `--good-tone` | `#22A447` | `#2FBF5F` | safe |
-| `--warn-tone` | `#D98A00` | `#F0A92C` | caution |
-| `--bad-tone` | `#E5484D` | `#FF5D5D` | danger |
+| `--bg` + `--bg-glow` | `#F4F8F5` + mint radial light | `#0B1512` pine night | page |
+| `--surface` / `--paper` | `#FFFFFF` / `#FCFDFB` | `#111D19` / `#13211C` | cards / passport page |
+| `--ink` / `--ink-2` / `--ink-3` | `#0F2A20` / `#4F6359` / `#8B9B92` | `#E8F2EC` / … | text hierarchy |
+| `--line` | `#E6EEE9` | `#1D2C26` | hairlines (drawn as 1px box-shadow rings, not borders) |
+| `--brand` / `--brand-2` | `#0E8F6A` / `#12A679` jade | `#4FD6A5` mint | brand, links, primary button gradient, focus |
+| `--brand-bg` / `--mint` | `#E3F5EC` / `#D8F3E6` | | icon tiles, selection, checked states |
+| `--good-tone` | `#1FA863` | `#34C27A` | safe |
+| `--warn-tone` | `#E0930F` | `#F0A92C` | caution |
+| `--bad-tone` | `#E5484D` | `#FF6262` | danger |
 
 Rules:
-- Brand emerald is deep and blue-leaning, while "safe" green is bright and yellow-leaning. Never use the brand color to mean "safe".
-- Gold is foil, not paint. Use it for thin lines, small caps labels and display highlights only. Never use it for body text or large fills.
-- On dark forest backgrounds, guilloche and glow use mint `#4FD1A1` at 12–18 %.
+- Jade means "SitePassport", and status green means "safe". Never fill a large area with jade where it could be read as a verdict.
+- Depth comes from soft, long, green-tinted shadows (`--shadow-2/3`) plus a 1px ring. Avoid hard borders.
+- Mint light is radial and off-canvas (top-right). Never use flat green backgrounds.
 
 ## Type
 
-- **Display:** Big Shoulders Display 600/800 (OFL, bundled). Used for passport labels, the stamp, the grade and wordmarks, always in uppercase with tracking.
-- **Text:** the system UI stack (with PingFang / Microsoft YaHei for Chinese).
-- **Mono:** the system monospace stack, for the MRZ, fingerprints and header values.
+- **Display:** *Instrument Serif* (OFL, bundled). Used for headlines, section titles, the grade on the stamp, the score ring and the country code on the route. The italic is for the one emphasized word in a headline (*verified*, *passport*), set in jade. Chinese headlines switch to the bold sans, since a serif fallback for CJK looks accidental.
+- **Text:** *Geist* variable (OFL, bundled), with weights 450–650 and slight negative tracking on large sizes. The system CJK fonts (PingFang SC / Microsoft YaHei) take over for Chinese.
+- **Mono:** *Geist Mono* (OFL, bundled), for the MRZ, IPs, fingerprints and header values.
+- **Labels:** 10.5px Geist 560, uppercase, +0.09em tracking, in `--ink-3`.
 
 ## Texture
 
-`extension/assets/guilloche.svg` is the "security print" pattern found on real passports. It's generated by `scripts/gen-guilloche.mjs` and used as a CSS **mask**, so it can be tinted with the current status tone at 11–16 % opacity.
+`extension/assets/guilloche.svg` is the "security print" pattern found on real passports: two interleaved rosettes plus a wave band, generated by `scripts/gen-guilloche.mjs`. It's used as a CSS **mask** tinted with jade at 4–8 % opacity. It should be felt, not seen.
 
 ## Components (extension/src/shared/ui.js)
 

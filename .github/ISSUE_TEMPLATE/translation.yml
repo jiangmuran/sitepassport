@@ -1,0 +1,11 @@
+name: Translation
+description: Add a language or fix a translation
+labels: [i18n]
+body:
+  - type: input
+    id: lang
+    attributes: { label: Language, placeholder: "日本語 (ja)" }
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes: { label: Notes, description: "Strings live in extension/src/shared/locales/*.js and extension/_locales/*/messages.json. PRs welcome!" }

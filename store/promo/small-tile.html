@@ -1,18 +1,21 @@
 <!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="promo.css">
 <style>
 .stage { width: 440px; height: 280px; display: grid; align-content: center; justify-items: start; gap: 14px; padding: 34px 36px; box-sizing: border-box; }
-.wordmark { font-size: 30px; }
-.tag { font: 800 30px/1.05 var(--display); text-transform: uppercase; margin: 0; max-width: 250px; }
-.tag em { font-style: normal; color: #d9bc7e; }
-.stamp { position: absolute; right: 28px; top: 92px; width: 130px; height: 130px; color: #d9bc7e; opacity: .95; mix-blend-mode: normal; }
+.wordmark { font-size: 26px; }
+.tag { font: 400 40px/1 var(--display); letter-spacing: -.02em; margin: 0; max-width: 250px; color: var(--ink); }
+.tag em { font-style: italic; color: var(--brand); }
+.zh .tag { font: 700 32px/1.15 var(--text); }
+.zh .tag em { font-style: normal; }
+.stamp { position: absolute; right: 26px; top: 94px; width: 132px; height: 132px; color: var(--good-tone); opacity: .95; }
 </style></head><body>
 <div class="stage" id="st">
-  <div class="wordmark"><img src="../../brand/mark.svg" width="40" height="40" alt=""><span>SITE<b>PASSPORT</b></span></div>
+  <div class="wordmark"><img src="../../brand/mark.svg" width="40" height="40" alt=""><span>Site<b>Passport</b></span></div>
   <p class="tag" id="tag"></p>
 </div>
 <script type="module">
 import { stampSvg } from "../../extension/src/shared/ui.js";
 import { lang } from "./promo.js";
 document.getElementById("tag").innerHTML = lang === "zh_CN" ? "每个网站的<br><em>安全护照</em>" : "Every site's<br><em>security passport</em>";
+if (lang === "zh_CN") document.body.classList.add("zh");
 document.getElementById("st").append(stampSvg("A+", "good", { size: 130 }));
 </script></body></html>

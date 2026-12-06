@@ -17,9 +17,10 @@ function rosette(cx, cy, R, r, d, turns, steps = 1600) {
   }
   return p;
 }
-paths.push(rosette(470, 170, 150, 41, 70, 41));
-paths.push(rosette(470, 170, 110, 27, 46, 27));
-paths.push(rosette(470, 170, 52, 13, 30, 13, 900));
+// Two interleaved rosettes; the inner one keeps only a small eye at the centre.
+paths.push(rosette(460, 170, 128, 23, 78, 23, 2400));
+paths.push(rosette(460, 170, 168, 41, 46, 41, 2400));
+paths.push(rosette(460, 170, 34, 7, 24, 7, 900));
 
 // Wave band: stacked phase-shifted sines across the page.
 for (let k = 0; k < 14; k++) {
@@ -31,6 +32,6 @@ for (let k = 0; k < 14; k++) {
   paths.push(p);
 }
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMaxYMid slice"><g fill="none" stroke="#000" stroke-width="0.7">${paths.map((d) => `<path d="${d}"/>`).join("")}</g></svg>`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" preserveAspectRatio="xMaxYMid slice"><g fill="none" stroke="#000" stroke-width="0.55">${paths.map((d) => `<path d="${d}"/>`).join("")}</g></svg>`;
 writeFileSync(new URL("../extension/assets/guilloche.svg", import.meta.url), svg);
 console.log("guilloche.svg", svg.length, "bytes");

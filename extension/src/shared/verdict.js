@@ -31,6 +31,11 @@ export function verdict(target, quick, audit) {
   const look = lookalike(target.host);
   if (look && look.reason !== "idn") add("bad", "r.lookalike", { unicode: look.unicode });
 
+  // Server-side hostname signals (brand impersonation, dynamic DNS, raw IP), present in quick and audit.
+  const hs = (audit && audit.hostSignals) || (quick && quick.hostSignals) || null;
+  if (hs && hs.brand && (hs.brand.where === "embedded" || hs.brand.where === "domain")) add("bad", "r.brand", { brand: hs.brand.brand, official: hs.brand.official || "" });
+  if (hs && hs.platform && hs.platform.kind === "dynamic") add("warn", "r.dynamicDns", { suffix: hs.platform.suffix });
+
   const tls = (audit && audit.tls && audit.tls.negotiated)
     ? { status: "ok", ...audit.tls.negotiated, postQuantum: !!audit.tls.postQuantum }
     : (audit && audit.tls) || (quick && quick.tls) || null;
@@ -60,6 +65,7 @@ export function verdict(target, quick, audit) {
   let badge = ts.badge;
   if (target.scheme === "http") badge = "HTTP";
   else if (reasons.some((r) => r.key === "r.lookalike")) badge = "IDN!";
+  else if (reasons.some((r) => r.key === "r.brand")) badge = "FAKE";
   else if (reasons.some((r) => r.key === "r.newDomain")) badge = "NEW";
 
   return { level, reasons, badge, tls, tlsKey: ts.key, grade: audit ? audit.grade : null, domain: dom };

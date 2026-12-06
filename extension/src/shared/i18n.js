@@ -71,3 +71,24 @@ export function countryName(cc, fallback) {
   if (!cc) return fallback || "";
   try { return new Intl.DisplayNames([locale()], { type: "region" }).of(cc) || fallback || cc; } catch { return fallback || cc; }
 }
+
+export function fmtAgo(ts, now = Date.now()) {
+  if (!ts) return "";
+  const s = Math.round((ts - now) / 1000);
+  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
+  const a = Math.abs(s);
+  if (a < 60) return rtf.format(0, "second");
+  if (a < 3600) return rtf.format(Math.round(s / 60), "minute");
+  if (a < 86400) return rtf.format(Math.round(s / 3600), "hour");
+  return rtf.format(Math.round(s / 86400), "day");
+}
+
+// One line for a passport change (see snapshot.js), e.g. "Certificate issuer: Let's Encrypt → Unknown CA".
+export function changeText(c) {
+  const v = (x) => (x === null || x === undefined || x === "" ? t("pp.unknown") : String(x));
+  const net = (asn, name) => (name ? `${name} (AS${asn})` : "AS" + asn);
+  if (c.field === "country") return t("chg.country", { from: countryName(c.from), to: countryName(c.to) });
+  if (c.field === "asn") return t("chg.asn", { from: net(c.from, c.fromNet), to: net(c.to, c.toNet) });
+  if (c.field === "cert") return t("chg.cert", { date: fmtDate(c.to) || v(null) });
+  return t("chg." + c.field, { from: v(c.from), to: v(c.to) });
+}

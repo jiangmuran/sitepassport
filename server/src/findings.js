@@ -52,6 +52,13 @@ export function findingsFor(report, now = Date.now()) {
     if (/sha1|md5/i.test(cert.signatureAlgorithm || "")) add("high", "cert", "cert.weak_signature", { algorithm: cert.signatureAlgorithm });
     if (cert.key && cert.key.type === "RSA" && cert.key.bits < 2048) add("high", "cert", "cert.weak_key", { bits: cert.key.bits });
     if ((cert.sctEmbedded || 0) + ((tls && tls.sctViaTls) || 0) === 0) add("medium", "cert", "cert.no_sct");
+    if (["OV", "IV", "EV"].includes(cert.validation) && cert.subject && cert.subject.O) add("pass", "cert", "cert.org_identified", { org: cert.subject.O, level: cert.validation });
+    // A certificate obtained in the last week for a domain registered in the last 90 days: typical of a site set up
+    // for a short-lived campaign (phishing, scam shops). Either alone is normal.
+    const d = report.domain;
+    if (isNum(cert.issuedDaysAgo) && cert.issuedDaysAgo <= 7 && d && !d.error && !d.platform && isNum(d.ageDays) && d.ageDays < 90) {
+      add("low", "cert", "cert.new_on_young_domain", { certDays: Math.max(cert.issuedDaysAgo, 0), domainDays: d.ageDays });
+    }
   }
   if (http && http.certAcceptedByCloudflare === false) add("critical", "cert", "cert.untrusted", { error: http.error || null });
   if (http && http.tlsFetchFailed) add("medium", "tls", "tls.fetch_failed", { error: http.error || null });
@@ -64,6 +71,8 @@ export function findingsFor(report, now = Date.now()) {
       const ma = Number((hsts.match(/max-age=(\d+)/i) || [])[1] || 0);
       if (ma < 15768000) add("low", "headers", "headers.hsts.short", { maxAge: ma });
       else add("pass", "headers", "headers.hsts.ok", { includeSubDomains: /includesubdomains/i.test(hsts), preload: /preload/i.test(hsts) });
+      const preloaded = Object.values(report.hstsPreload || {}).includes("preloaded");
+      if (http.hsts && http.hsts.preloadReady && !preloaded) add("pass", "headers", "headers.hsts.preload_ready");
     }
     const csp = h["content-security-policy"];
     if (!csp) add("medium", "headers", "headers.csp.missing", { reportOnly: !!h["content-security-policy-report-only"] });
@@ -87,8 +96,16 @@ export function findingsFor(report, now = Date.now()) {
       if (http.httpRedirect.toHttps) add("pass", "http", "http.redirect.ok");
       else if (http.httpRedirect.status && http.httpRedirect.status < 400) add("high", "http", "http.redirect.missing", { status: http.httpRedirect.status });
     }
+    if (http.leaves && !http.leaves.https) add("medium", "http", "http.redirect.downgrade", { to: http.leaves.url });
   } else if (http && http.error && !http.tlsFetchFailed && http.certAcceptedByCloudflare !== false) {
     add("info", "http", "http.unreachable", { error: http.error });
+  }
+  if (http) {
+    // The site sends visitors on to a different registrable domain (seen on the HTTPS side, or else on plain HTTP).
+    let to = http.leaves && http.leaves.crossSite ? http.leaves.host : null;
+    if (!to && !(http.chain || []).length && http.httpRedirect && http.httpRedirect.crossSite) { try { to = new URL(http.httpRedirect.finalUrl).hostname; } catch {} }
+    if (to) add("info", "http", "http.redirect.cross_site", { to });
+    if (http.http3) add("pass", "http", "http.h3.supported");
   }
 
   if (report.hstsPreload) {
@@ -118,6 +135,26 @@ export function findingsFor(report, now = Date.now()) {
       else if (dom.ageDays < 365) add("low", "domain", "domain.young", { days: dom.ageDays });
     }
     if (isNum(dom.expiresInDays) && dom.expiresInDays < 30) add("medium", "domain", "domain.expiring", { days: Math.max(dom.expiresInDays, 0) });
+    // EPP status codes (RFC 5731) from RDAP, normalized: "client hold" / "clientHold" -> "clienthold".
+    const st = new Set((dom.status || []).map((x) => String(x).toLowerCase().replace(/https?:\S+/g, "").replace(/[^a-z]/g, "")));
+    const hold = ["clienthold", "serverhold"].find((x) => st.has(x));
+    if (hold) add("high", "domain", "domain.status.hold", { status: hold === "serverhold" ? "serverHold" : "clientHold" });
+    if (st.has("pendingdelete") || st.has("redemptionperiod")) add("high", "domain", "domain.status.pending_delete");
+    if (["servertransferprohibited", "serverupdateprohibited", "serverdeleteprohibited"].every((x) => st.has(x))) add("pass", "domain", "domain.registry_lock");
+  }
+
+  const hs = report.hostSignals;
+  if (hs) {
+    if (hs.ipHost) add("low", "domain", "domain.ip_host");
+    const b = hs.brand;
+    if (b && b.where === "embedded") add("high", "domain", "domain.brand_impersonation", { brand: b.brand, official: b.official });
+    else if (b && b.where === "domain") add("medium", "domain", "domain.brand_impersonation", { brand: b.brand, official: b.official });
+    else if (b && dom && !dom.error && !dom.platform && isNum(dom.ageDays) && dom.ageDays >= 365) add("info", "domain", "domain.brand_impersonation", { brand: b.brand, official: b.official });
+    else if (b) add("low", "domain", "domain.brand_impersonation", { brand: b.brand, official: b.official });
+    if (hs.abusedTld) add("low", "domain", "domain.abused_tld", { tld: hs.tld });
+    if (hs.subdomainDepth >= 4) add("low", "domain", "domain.deep_subdomain", { depth: hs.subdomainDepth });
+    if (hs.platform && hs.platform.kind === "dynamic") add("info", "domain", "domain.dynamic_dns", { suffix: hs.platform.suffix });
+    else if (hs.platform) add("info", "domain", "domain.shared_platform", { suffix: hs.platform.suffix });
   }
 
   const srv = report.server;
@@ -133,6 +170,12 @@ export function findingsFor(report, now = Date.now()) {
     if (!email.dmarc) add("low", "email", "email.dmarc.missing", { domain: email.domain });
     else if (email.dmarcPolicy === "none") add("info", "email", "email.dmarc.none");
     else add("pass", "email", "email.dmarc.ok", { policy: email.dmarcPolicy });
+    const sts = email.mtaSts;
+    if (sts && sts.mode === "enforce") add("pass", "email", "email.mta_sts.ok");
+    else if (sts && sts.mode) add("info", "email", "email.mta_sts.testing", { mode: sts.mode });
+    else if (sts) add("low", "email", "email.mta_sts.invalid", { error: sts.error || null });
+    if (email.tlsRpt) add("pass", "email", "email.tls_rpt.ok");
+    if (email.bimi) add("pass", "email", "email.bimi.ok");
   }
 
   const score = Math.max(0, 100 - F.reduce((s, f) => s + WEIGHT[f.severity], 0));

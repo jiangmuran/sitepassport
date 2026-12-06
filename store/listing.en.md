@@ -22,6 +22,10 @@ SitePassport gives every website a passport:
 
 WHAT YOU GET
 • A toolbar icon that turns green, amber or red on every site
+• Brand-impersonation alerts: paypal.com.secure-verify.top and friends get a red FAKE badge
+• "Changed since your last visit": know when a familiar site suddenly has a different certificate authority, country or network
+• Watchlist: daily re-checks of the sites you care about, with warnings for expiring certificates and grade drops
+• Type "sp example.com" in the address bar to open any site's report
 • Alerts for brand-new domains and look-alike addresses (e.g. a Cyrillic “а” in “apple”)
 • A full security report: TLS versions and weak ciphers, certificate chain and transparency, HSTS/CSP and other security headers, cookies, CAA/DNSSEC/ECH, SPF/DMARC, domain registration and server network
 • Optional DNS-hijack check that compares your browser's real IP with public DNS

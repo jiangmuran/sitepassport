@@ -1,6 +1,6 @@
 // Shared visual components: passport card, grade stamp, route line, verdict banner, issue list.
 import { h, icon } from "./dom.js";
-import { t, findingText, fmtDate, fmtAge, countryName } from "./i18n.js";
+import { t, findingText, fmtDate, fmtAge, fmtAgo, countryName, changeText } from "./i18n.js";
 import { lookalike, toUnicode } from "./target.js";
 import { serverOf, gradeLevel, worse } from "./verdict.js";
 
@@ -23,13 +23,14 @@ export function stampSvg(grade, level, { pop = false, size = 82 } = {}) {
   s.setAttribute("class", "stamp" + (pop ? " pop" : "")); s.setAttribute("aria-hidden", "true");
   const id = "ring" + Math.random().toString(36).slice(2, 8);
   const word = STAMP_WORD[level] || "VERIFIED";
-  s.innerHTML = `<defs><path id="${id}" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0"/></defs>
-    <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3.2"/>
-    <circle cx="50" cy="50" r="28" fill="none" stroke="currentColor" stroke-width="1.4"/>
-    <text font-size="9.2" font-weight="800" letter-spacing="1.6" fill="currentColor"><textPath href="#${id}" startOffset="0">SITEPASSPORT ★ ${word} ★ </textPath></text>`;
+  s.innerHTML = `<defs><path id="${id}" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0"/></defs>
+    <circle cx="50" cy="50" r="47" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.6"/>
+    <circle cx="50" cy="50" r="29.5" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.5 2.2"/>
+    <text class="ring-text" font-size="7.6" letter-spacing="2.1" fill="currentColor"><textPath href="#${id}" startOffset="0">SITEPASSPORT · ${word} · SITEPASSPORT · </textPath></text>`;
   const g = document.createElementNS(NS, "text");
-  g.setAttribute("x", "50"); g.setAttribute("y", grade && grade.length > 1 ? "60.5" : "61.5"); g.setAttribute("text-anchor", "middle");
-  g.setAttribute("font-size", grade && grade.length > 1 ? "29" : "33"); g.setAttribute("font-weight", "800"); g.setAttribute("fill", "currentColor");
+  const long = grade && grade.length > 1;
+  g.setAttribute("x", long ? "48.5" : "50"); g.setAttribute("y", long ? "62" : "63.5"); g.setAttribute("text-anchor", "middle");
+  g.setAttribute("class", "grade"); g.setAttribute("font-size", long ? "36" : "42"); g.setAttribute("fill", "currentColor");
   g.textContent = grade || "?";
   s.append(g);
   return s;
@@ -122,7 +123,6 @@ export function passportCard(m, o = {}) {
     h("div", { class: "pp-cc" }, m.cc || "···"));
   const portSuffix = m.scheme === "https" && m.port !== 443 ? ":" + m.port : "";
   return h("section", { class: "passport lv-" + m.level, "aria-label": t("pp.title") },
-    h("span", { class: "pp-foil", "aria-hidden": "true" }),
     h("div", { class: "pp-top" }, h("span", {}, "Passport · ", h("b", { class: "foil" }, "SitePassport")), h("span", {}, t("pp.type") + " ", h("b", {}, "WEB"), "  " + t("pp.code") + " ", h("b", {}, m.cc || "—"))),
     h("div", { class: "pp-main" },
       photo,
@@ -167,4 +167,24 @@ export function issueItem(f, withDetail = true) {
 
 export function faviconUrl(pageUrl, size = 32) {
   return chrome.runtime.getURL("/_favicon/?pageUrl=" + encodeURIComponent(pageUrl) + "&size=" + size);
+}
+
+// "Changed since your last visit" notice. `c` is a snapshot change: { at, items: [...] }.
+export function changeNotice(c, { onDismiss } = {}) {
+  return h("div", { class: "change-notice lv-warn", role: "status" },
+    h("div", { class: "cn-ico" }, icon("history", 15)),
+    h("div", { class: "cn-body" },
+      h("div", { class: "cn-label" }, t("chg.title"), h("span", { class: "cn-when" }, " · " + fmtAgo(c.at))),
+      h("ul", { class: "cn-items" }, c.items.map((i) => h("li", {}, changeText(i)))),
+      h("div", { class: "cn-why" }, t("chg.why"))),
+    onDismiss ? h("button", { class: "btn ghost sm icon-only cn-x", type: "button", title: t("chg.dismiss"), "aria-label": t("chg.dismiss"), onclick: onDismiss }, icon("x", 14)) : null);
+}
+
+// Star toggle for the watchlist. With `label`, a small labelled button; otherwise icon-only.
+export function syncWatchButton(btn, on, { label = false } = {}) {
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.title = on ? t("watch.on.hint") : t("watch.add.hint");
+  btn.setAttribute("aria-label", btn.title);
+  btn.replaceChildren(icon("star", label ? 14 : 16), label ? (on ? t("watch.on") : t("watch.add")) : "");
+  return btn;
 }

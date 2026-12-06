@@ -2,23 +2,26 @@
 <style>
 .stage { width: 1280px; height: 800px; display: grid; grid-template-columns: 430px 1fr; gap: 40px; padding: 70px 64px; box-sizing: border-box; align-items: center; }
 .copy { display: grid; gap: 20px; }
-.headline { font-size: 58px; }
-.shot { justify-self: center; border-radius: 18px; overflow: hidden; box-shadow: 0 40px 80px -30px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,.08); }
+.headline { font-size: 64px; }
+.zh .headline { font-size: 50px; }
+.zh.wide .headline { font-size: 46px; }
+.shot { justify-self: center; border-radius: 18px; overflow: hidden; box-shadow: 0 40px 90px -30px rgba(15,42,32,.35), 0 0 0 1px rgba(15,42,32,.08); }
 .shot img { display: block; }
 .wide .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 26px; padding: 46px 64px 0; align-items: start; }
 .wide .copy { grid-template-columns: 1fr 1fr; align-items: end; gap: 12px 40px; }
 .wide .copy .wordmark { grid-column: 1 / -1; }
-.wide .headline { font-size: 46px; }
+.wide .headline { font-size: 52px; }
 .wide .lede { max-width: 520px; font-size: 18px; }
 .wide .shot { border-radius: 16px 16px 0 0; }
 </style></head><body>
 <div class="stage">
-  <div class="copy"><div class="wordmark"><img src="../../brand/mark.svg" width="36" height="36" alt=""><span>SITE<b>PASSPORT</b></span></div><h1 class="headline" id="h"></h1><p class="lede" id="s"></p></div>
+  <div class="copy"><div class="wordmark"><img src="../../brand/mark.svg" width="36" height="36" alt=""><span>Site<b>Passport</b></span></div><h1 class="headline" id="h"></h1><p class="lede" id="s"></p></div>
   <div class="shot"><img id="img" alt=""></div>
 </div>
 <script type="module">
 const q = new URLSearchParams(location.search);
 if (q.get("layout") === "wide") document.body.classList.add("wide");
+if (/[\u4e00-\u9fff]/.test(q.get("h") || "")) document.body.classList.add("zh");
 document.getElementById("h").innerHTML = q.get("h");
 document.getElementById("s").textContent = q.get("s");
 const img = document.getElementById("img");

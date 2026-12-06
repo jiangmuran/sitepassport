@@ -26,7 +26,7 @@ Every check is passive: TLS handshakes, ordinary `GET` requests and DNS lookups.
 ## `GET /v1/health`
 
 ```json
-{ "ok": true, "name": "sitepassport-server", "version": "2.0.0", "mode": "public", "auth": false, "authorized": true,
+{ "ok": true, "name": "sitepassport-server", "version": "2.1.0", "mode": "public", "auth": false, "authorized": true,
   "ports": [443, 8443], "geo": "ip-api" }
 ```
 - `mode`: `"public"` (no AUTH_TOKEN) or `"private"`.
@@ -39,7 +39,7 @@ A quick check used for the toolbar icon. It runs one TLS handshake, a DNS lookup
 
 ```json
 {
-  "host": "github.com", "port": 443, "version": "2.0.0", "generatedAt": "2026-12-06T10:00:00.000Z",
+  "host": "github.com", "port": 443, "version": "2.1.0", "generatedAt": "2026-12-06T10:00:00.000Z",
   "tls": {
     "status": "ok",                    // "ok" | "cloudflare" | "blocked" | "failed"
     "version": "TLS 1.3",              // when status = ok
@@ -55,7 +55,8 @@ A quick check used for the toolbar icon. It runs one TLS handshake, a DNS lookup
     "kind": "cloud",                   // "cdn" | "cloud" | "hosting" | "mobile" | "isp" | null
     "countryCode": "US", "country": "United States", "region": "Virginia", "city": "Ashburn"
   },
-  "domain": { "name": "github.com", "registered": "2007-10-09T18:20:50Z", "ageDays": 6998 }   // or null
+  "domain": { "name": "github.com", "registered": "2007-10-09T18:20:50Z", "ageDays": 6998 },  // or null
+  "hostSignals": { "ipHost": false, "tld": "com", "abusedTld": false, "subdomainDepth": 0, "platform": null, "brand": null }
 }
 ```
 `tls.status`:
@@ -68,6 +69,14 @@ When `status` is not `ok`, `version`, `cipher`, `keyExchange` and `group` are `n
 `group` can be `null` for TLS 1.2 (the quick probe stops at ServerHello). `postQuantum` can be `true` with a
 HelloRetryRequest: the probe advertises X25519MLKEM768 without a key share, and a server that prefers it asks for it.
 
+`hostSignals` (also in `/v1/audit`) is computed from the hostname alone, without any network request:
+- `tld`: last label, or `null` for an IP. `abusedTld`: the TLD is on the server's list of TLDs with a long record of disproportionate abuse (e.g. `tk`, `top`, `xyz`, `icu`, `zip`). A weak signal on its own.
+- `subdomainDepth`: labels left of the registrable domain (`a.b.example.com` → 2).
+- `platform`: `{ "suffix": "github.io", "kind": "hosting" | "dynamic" }` when the host is a customer subdomain of a shared hosting platform (`hosting`) or of a dynamic-DNS / tunnel service such as `duckdns.org`, `ngrok-free.app`, `trycloudflare.com` (`dynamic`); else `null`.
+- `brand`: `{ "brand": "PayPal", "official": "paypal.com", "where": "embedded" | "domain" | "subdomain" }` when the hostname names a frequently impersonated brand (banks, payment, big tech, Chinese e-commerce/banking, …) but is not on one of that brand's domains; else `null`.
+  `embedded`: an official domain is spelled inside the host (`paypal.com.verify-account.xyz`); `domain`: the registrable domain (or platform customer name) contains the brand (`apple-support.net`, `paypal-login.pages.dev`); `subdomain`: only a subdomain does (`apple.stackexchange.com`).
+- `ipHost`: the host is an IP literal (only possible with `ALLOW_PRIVATE=1`).
+
 `domain` for a subdomain of a hosting platform (`github.io`, `pages.dev`, `vercel.app`, …) is
 `{ "name": "foo.github.io", "platform": true, "suffix": "github.io", "ageDays": null }`. RDAP of the platform's own
 domain would make any page hosted there look old, so its age is not reported.
@@ -79,7 +88,7 @@ Runs the full audit in 3–15 s. Results are cached for 10 minutes. `fresh=1` sk
 ```json
 {
   "host": "github.com", "port": 443, "registrableDomain": "github.com",
-  "version": "2.0.0", "generatedAt": "…", "durationMs": 4210,
+  "version": "2.1.0", "generatedAt": "…", "durationMs": 4210,
   "score": 92, "grade": "A",           // grade: A+ A B C D F; any critical finding forces F
   "summary": { "critical": 0, "high": 0, "medium": 1, "low": 2, "info": 3, "pass": 9 },
   "findings": [ { "id": "headers.csp.missing", "severity": "medium", "category": "headers", "params": { "reportOnly": false } } ],
@@ -130,7 +139,21 @@ Runs the full audit in 3–15 s. Results are cached for 10 minutes. `fresh=1` sk
 When `tls.status` is not `ok`, the measurement fields (`negotiated`, `versions`, `tls12`, `accepts*`, `postQuantum`,
 `ocspStapled`) are `null`, and `error` explains a `failed` status. With `status = ok`, `error` holds the main probe's
 failure when only an older protocol probe succeeded (e.g. a TLS 1.0-only server).
-For hosting-platform subdomains `domain` is `{ "name", "platform": true, "suffix", "ageDays": null }` (see `/v1/quick`) and no `domain.*` findings are emitted.
+For hosting-platform subdomains `domain` is `{ "name", "platform": true, "suffix", "ageDays": null }` (see `/v1/quick`) and no registration-based `domain.*`
+findings (`new`, `young`, `expiring`, `status.*`, `registry_lock`) are emitted; the hostname-based ones (`shared_platform`, `dynamic_dns`, `brand_impersonation`, …) still are.
+
+New in 2.1 (all optional; older servers omit them, so treat a missing field as unknown):
+- `hostSignals`: as in `/v1/quick`.
+- `certificate.issuedDaysAgo` (days since `notBefore`), `certificate.lifetimeDays`, `certificate.sanCount`, `certificate.wildcard` (any SAN is `*.…`).
+- `http.chain` now also follows HTTPS redirects to other hosts **of the same registrable domain** (`example.com` → `www.example.com`, max 6 requests), so `headers`/`cookies` describe the page a visitor actually lands on (HSTS is taken from the first response when present).
+- `http.finalUrl`: the last URL fetched in `chain`.
+- `http.leaves`: `{ "url", "host", "https": bool, "crossSite": bool }` when the HTTPS chain ends in a redirect that was not followed: to another registrable domain (`crossSite: true`) or down to plain HTTP (`https: false`); else `null`. The target is not fetched.
+- `http.hsts`: `{ "maxAge", "includeSubDomains", "preload", "preloadReady" }` parsed from the audited host's own HSTS header, or `null`. `preloadReady` = the header meets hstspreload.org's requirements (max-age ≥ 31536000, includeSubDomains, preload).
+- `http.http3`: HTTP/3 is advertised, by `Alt-Svc` (`h3=`) or by the DNS HTTPS record's ALPN. `alt-svc` is also kept in `http.headers`.
+- `http.httpRedirect` gains `hops` (`[{ url, status, location }]`, max 4), `finalUrl` and `crossSite`. It follows plain-HTTP redirects within the same registrable domain (`http://a.com` → `http://www.a.com` → `https://www.a.com`) and stops at the first HTTPS URL, which it does not fetch. `toHttps` now means "the chain eventually reaches HTTPS" (it used to be the first hop only); `status`/`location` are still the first hop's.
+- `email.mtaSts`: `{ "record", "mode": "enforce" | "testing" | "none" | null, "error" }` when `_mta-sts` TXT exists (the policy at `https://mta-sts.<domain>/.well-known/mta-sts.txt` is fetched for `mode`; `mode: null` + `error` when it can't be fetched or parsed), else `null`. Only looked up when the domain has a non-null MX.
+- `email.tlsRpt`: the `_smtp._tls` TXT record (`v=TLSRPTv1; …`) or `null`. Only looked up when the domain has a non-null MX.
+- `email.bimi`: `{ "record", "logo", "certificate" }` from `default._bimi` (logo = `l=` URL, certificate = `a=` VMC URL) or `null`. Only looked up when DMARC is `quarantine` or `reject`.
 
 `ipInfo` = `{ ip, asn, asName, prefix, registryCountry, ptr, provider, kind, geo: { countryCode, country, region, city, isp, org, hosting, mobile, proxy, source } | null }`.
 
@@ -167,9 +190,12 @@ The server returns language-neutral finding ids, and the extension translates th
 | `cert.weak_key` | high | cert | `bits` |
 | `cert.no_sct` | medium | cert | |
 | `cert.untrusted` | critical | cert | `error` |
+| `cert.org_identified` | pass | cert | `org`, `level` (`OV` / `IV` / `EV`) |
+| `cert.new_on_young_domain` | low | cert | `certDays` (≤ 7), `domainDays` (< 90) |
 | `headers.hsts.missing` | medium | headers | |
 | `headers.hsts.short` | low | headers | `maxAge` |
 | `headers.hsts.ok` | pass | headers | `includeSubDomains`, `preload` (bool) |
+| `headers.hsts.preload_ready` | pass | headers | (header qualifies for the preload list, not on it yet) |
 | `headers.csp.missing` | medium | headers | `reportOnly` (bool) |
 | `headers.csp.unsafe_inline` | low | headers | |
 | `headers.csp.unsafe_eval` | low | headers | |
@@ -184,6 +210,9 @@ The server returns language-neutral finding ids, and the extension translates th
 | `cookie.no_samesite` | info | cookies | `name` |
 | `http.redirect.ok` | pass | http | |
 | `http.redirect.missing` | high | http | `status` |
+| `http.redirect.downgrade` | medium | http | `to` (URL) |
+| `http.redirect.cross_site` | info | http | `to` (host) |
+| `http.h3.supported` | pass | http | |
 | `http.unreachable` | info | http | `error` |
 | `http.hsts_preloaded` | pass | http | `domain` |
 | `http.security_txt.missing` | info | http | |
@@ -198,12 +227,26 @@ The server returns language-neutral finding ids, and the extension translates th
 | `domain.new` | high | domain | `days` (< 30) |
 | `domain.young` | low | domain | `days` (< 365) |
 | `domain.expiring` | medium | domain | `days` (< 30) |
+| `domain.status.hold` | high | domain | `status` (`clientHold` / `serverHold`) |
+| `domain.status.pending_delete` | high | domain | |
+| `domain.registry_lock` | pass | domain | |
+| `domain.brand_impersonation` | high (`embedded`) / medium (`domain`) / low (`subdomain`; info when the registrable domain is ≥ 1 year old) | domain | `brand`, `official` |
+| `domain.abused_tld` | low | domain | `tld` |
+| `domain.deep_subdomain` | low | domain | `depth` (≥ 4) |
+| `domain.shared_platform` | info | domain | `suffix` |
+| `domain.dynamic_dns` | info | domain | `suffix` |
+| `domain.ip_host` | low | domain | |
 | `server.network_mismatch` | info | server | `browserIp`, `browserAsn`, `browserNet`, `resolvedIp`, `resolvedAsn`, `resolvedNet` |
 | `email.spf.missing` | low | email | `domain` |
 | `email.spf.plus_all` | medium | email | |
 | `email.dmarc.missing` | low | email | `domain` |
 | `email.dmarc.none` | info | email | |
 | `email.dmarc.ok` | pass | email | `policy` |
+| `email.mta_sts.ok` | pass | email | |
+| `email.mta_sts.testing` | info | email | `mode` (`testing` / `none`) |
+| `email.mta_sts.invalid` | low | email | `error` |
+| `email.tls_rpt.ok` | pass | email | |
+| `email.bimi.ok` | pass | email | |
 
 ## `GET /v1/badge.svg?host=<host>`
 

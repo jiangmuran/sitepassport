@@ -1,0 +1,17 @@
+name: Bug report
+description: Something in the extension or the server doesn't work as expected
+labels: [bug]
+body:
+  - type: input
+    id: host
+    attributes: { label: Site checked, description: "Hostname only, e.g. example.com", placeholder: example.com }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: What you saw vs. what you expected. Screenshots help. }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Extension version and browser, placeholder: "4.0.0 · Chrome 131 · macOS" }
+  - type: dropdown
+    id: server
+    attributes: { label: Check server, options: [Official, Self-hosted] }

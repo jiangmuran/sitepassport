@@ -47,6 +47,8 @@ const ICONS = {
   mail: "M3 5h14v10H3zM3 5l7 6 7-6",
   history: "M3.5 10a6.5 6.5 0 102-4.7M3.5 3v3.3h3.3M10 6.5V10l2.5 1.5",
   trash: "M4 6h12M8 6V4h4v2M5.5 6l.8 10h7.4l.8-10",
+  star: "M10 2.9l2.2 4.5 4.9.7-3.55 3.47.84 4.9L10 14.15l-4.39 2.32.84-4.9L2.9 8.1l4.9-.7z",
+  eye: "M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5zM10 12.2a2.2 2.2 0 100-4.4 2.2 2.2 0 000 4.4z",
 };
 export function icon(name, size = 16, extra = "") {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
