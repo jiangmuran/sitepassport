@@ -18,21 +18,31 @@ The metaphor carries the brand. Don't stretch it any further than this; plain la
 
 ## Mark
 
-`brand/mark.svg`: a passport booklet with a verified seal. The **cover color is the status**: the toolbar icon is redrawn in green, amber, red or grey on every tab (`extension/src/background/icon.js`), with ✓ ! × or ··· in the seal. The simplified 16/32 px version is `brand/mark-small.svg`.
+`brand/mark.svg`: a **forest-green passport booklet** with a **champagne-gold** verified seal and a thin gold foil frame, like the stamped emblem on a real passport cover. The toolbar icon is redrawn on every tab (`extension/src/background/icon.js`):
 
-## Color
+- Default (no verdict yet): forest cover with a gold seal.
+- Verdicts: the cover takes the status color (bright green / amber / red / grey) with a white ✓ ! × or ···, so a verdict never looks like the brand.
+
+The simplified 16/32 px version is `brand/mark-small.svg`. `brand/logo.svg` is for light backgrounds and `brand/logo-dark.svg` for dark ones.
+
+## Color: "Forest & Champagne"
 
 | token | light | dark | use |
 |---|---|---|---|
-| `--brand` | `#3346D3` stamp blue | `#8391FF` | brand, links, primary actions |
-| `--ink` | `#0B1020` | `#EEF1F7` | text, primary buttons |
-| `--paper` | `#FBF8F1` | `#161D2C` | passport page |
-| `--good-tone` | `#12A150` | `#34C27C` | safe |
+| `--forest` | `#06140F` → `#0F3A2B` | same | hero backgrounds, share card, store art (gradient) |
+| `--brand` | `#0B6E4F` emerald | `#4FD1A1` mint | brand, links, primary actions, focus |
+| `--gold` | `#A8843F` | `#D9BC7E` champagne | foil details: wordmark accent on dark, passport frame, "SitePassport" label, headline highlights |
+| `--ink` | `#0A1F17` forest black | `#EBF3EE` | text, primary buttons |
+| `--paper` | `#FAF8F0` ivory | `#10221A` | passport page |
+| `--bg` | `#EDF1EE` sage grey | `#050F0B` | page background |
+| `--good-tone` | `#22A447` | `#2FBF5F` | safe |
 | `--warn-tone` | `#D98A00` | `#F0A92C` | caution |
 | `--bad-tone` | `#E5484D` | `#FF5D5D` | danger |
-| `--unknown-tone` | `#8A94A6` | `#7D879B` | unknown / pending |
 
-Status colors are reserved for safety meaning. Decoration uses brand blue and ink only.
+Rules:
+- Brand emerald is deep and blue-leaning, while "safe" green is bright and yellow-leaning. Never use the brand color to mean "safe".
+- Gold is foil, not paint. Use it for thin lines, small caps labels and display highlights only. Never use it for body text or large fills.
+- On dark forest backgrounds, guilloche and glow use mint `#4FD1A1` at 12–18 %.
 
 ## Type
 
