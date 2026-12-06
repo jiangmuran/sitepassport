@@ -1,0 +1,85 @@
+/* SitePassport design tokens.
+   Concept: every website carries a passport. Warm passport paper, deep ink, a stamp-blue brand,
+   and status colors used only to mean safety. */
+@font-face { font-family: "SP Display"; src: url("../../assets/fonts/big-shoulders-display-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: block; }
+@font-face { font-family: "SP Display"; src: url("../../assets/fonts/big-shoulders-display-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: block; }
+
+:root {
+  color-scheme: light;
+  --bg: #eef0f5;
+  --surface: #ffffff;
+  --surface-2: #f6f7fa;
+  --paper: #fbf8f1;
+  --paper-edge: #ece5d6;
+  --ink: #0b1020;
+  --ink-2: #4a5468;
+  --ink-3: #8a93a6;
+  --line: #e3e6ed;
+  --line-strong: #cfd4de;
+  --brand: #3346d3;
+  --brand-2: #4357e6;
+  --brand-ink: #1f2a99;
+  --brand-bg: #eceefd;
+  --good: #128a47; --good-tone: #12a150; --good-bg: #e6f5ec;
+  --warn: #a65f00; --warn-tone: #d98a00; --warn-bg: #fff3dc;
+  --bad: #c9252c;  --bad-tone: #e5484d;  --bad-bg: #fdeaea;
+  --unknown: #5f687b; --unknown-tone: #8a94a6; --unknown-bg: #eef0f4;
+  --focus: #3346d3;
+  --shadow-1: 0 1px 2px rgba(11, 16, 32, .06), 0 1px 1px rgba(11, 16, 32, .04);
+  --shadow-2: 0 10px 30px -12px rgba(11, 16, 32, .25), 0 2px 6px rgba(11, 16, 32, .06);
+  --radius: 14px;
+  --display: "SP Display", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --text: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #090d17; --surface: #121826; --surface-2: #0e1420; --paper: #161d2c; --paper-edge: #222b3d;
+    --ink: #eef1f7; --ink-2: #a9b2c4; --ink-3: #6e788c; --line: #222a3a; --line-strong: #2f3949;
+    --brand: #8391ff; --brand-2: #9aa6ff; --brand-ink: #c3caff; --brand-bg: #1a2147;
+    --good: #45d08d; --good-tone: #34c27c; --good-bg: #0f2a1d;
+    --warn: #f3b440; --warn-tone: #f0a92c; --warn-bg: #2d2210;
+    --bad: #ff7a7a; --bad-tone: #ff5d5d; --bad-bg: #321416;
+    --unknown: #a2abbd; --unknown-tone: #7d879b; --unknown-bg: #1b2231;
+    --focus: #9aa6ff;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+    --shadow-2: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .3);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #090d17; --surface: #121826; --surface-2: #0e1420; --paper: #161d2c; --paper-edge: #222b3d;
+  --ink: #eef1f7; --ink-2: #a9b2c4; --ink-3: #6e788c; --line: #222a3a; --line-strong: #2f3949;
+  --brand: #8391ff; --brand-2: #9aa6ff; --brand-ink: #c3caff; --brand-bg: #1a2147;
+  --good: #45d08d; --good-tone: #34c27c; --good-bg: #0f2a1d;
+  --warn: #f3b440; --warn-tone: #f0a92c; --warn-bg: #2d2210;
+  --bad: #ff7a7a; --bad-tone: #ff5d5d; --bad-bg: #321416;
+  --unknown: #a2abbd; --unknown-tone: #7d879b; --unknown-bg: #1b2231;
+  --focus: #9aa6ff;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-2: 0 18px 40px -18px rgba(0, 0, 0, .7), 0 2px 6px rgba(0, 0, 0, .3);
+}
+
+/* Level scopes: set --fg/--tone/--tint once, components read them. */
+.lv-good    { --fg: var(--good);    --tone: var(--good-tone);    --tint: var(--good-bg); }
+.lv-warn    { --fg: var(--warn);    --tone: var(--warn-tone);    --tint: var(--warn-bg); }
+.lv-bad     { --fg: var(--bad);     --tone: var(--bad-tone);     --tint: var(--bad-bg); }
+.lv-unknown, .lv-pending { --fg: var(--unknown); --tone: var(--unknown-tone); --tint: var(--unknown-bg); }
+.lv-brand   { --fg: var(--brand);   --tone: var(--brand);        --tint: var(--brand-bg); }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 13px/1.5 var(--text); font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+a { color: var(--brand); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+.icon { flex: none; display: block; }
+.muted { color: var(--ink-2); }
+.faint { color: var(--ink-3); }
+.mono { font-family: var(--mono); font-size: .92em; overflow-wrap: anywhere; }
+.t-good { color: var(--good); } .t-warn { color: var(--warn); } .t-bad { color: var(--bad); } .t-unknown { color: var(--unknown); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; } }

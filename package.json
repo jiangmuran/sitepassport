@@ -1,0 +1,17 @@
+{
+  "name": "sitepassport",
+  "private": true,
+  "version": "4.0.0",
+  "description": "SitePassport: a browser extension and Cloudflare Worker that show any website's security passport.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test extension/test/*.test.js && npm --prefix server test",
+    "assets": "node scripts/render.mjs",
+    "package": "node scripts/package-extension.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.58.0"
+  }
+}

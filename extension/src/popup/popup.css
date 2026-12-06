@@ -1,0 +1,20 @@
+body { width: 380px; min-height: 200px; background: var(--bg); }
+.bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 2px 14px; }
+.logo { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); text-decoration: none !important; font: 800 15px/1 var(--display); letter-spacing: .06em; }
+.logo b { color: var(--brand); font-weight: 800; }
+.bar-actions { display: flex; gap: 2px; }
+.app { display: grid; gap: 10px; padding: 8px 12px 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 8px 8px; box-shadow: var(--shadow-1); }
+.card-title { font: 600 11px/1 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); padding: 2px 8px 6px; display: flex; align-items: center; gap: 8px; }
+.card-title .skel { width: 40%; }
+.more { color: var(--ink-2); font-size: 12px; padding: 4px 8px 2px; }
+.clear { color: var(--good); font-weight: 600; padding: 6px 8px; display: flex; gap: 8px; align-items: center; }
+.route-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; box-shadow: var(--shadow-1); }
+.foot { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.foot .btn.primary { height: 38px; }
+.empty { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 20px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.empty h2 { margin: 6px 0 0; font-size: 16px; }
+.empty p { margin: 0; color: var(--ink-2); }
+.empty .btn { margin-top: 8px; }
+.err { color: var(--bad); padding: 6px 8px; display: flex; gap: 8px; align-items: flex-start; }
+.mrz { font-size: 9.6px; letter-spacing: .08em; padding-left: 14px; }

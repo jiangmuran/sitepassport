@@ -1,0 +1,30 @@
+body { padding: 32px 20px 80px; }
+.wrap { max-width: 720px; margin: 0 auto; display: grid; gap: 16px; }
+.head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.head h1 { margin: 0; font: 800 30px/1 var(--display); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); }
+.logo { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none !important; font: 800 20px/1 var(--display); letter-spacing: .06em; }
+.logo b { color: var(--brand); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 24px; box-shadow: var(--shadow-1); }
+.panel h2 { margin: 0 0 6px; font-size: 16px; }
+.panel > .hint { margin: 0 0 14px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { position: relative; display: block; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; }
+.choice .c-body { display: grid; gap: 4px; padding: 14px 16px 14px 44px; border: 1.5px solid var(--line-strong); border-radius: 12px; height: 100%; transition: border-color .15s, background .15s; }
+.choice .c-body::before { content: ""; position: absolute; left: 16px; top: 16px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface); }
+.choice input:checked + .c-body { border-color: var(--brand); background: var(--brand-bg); }
+.choice input:checked + .c-body::before { border: 5px solid var(--brand); }
+.choice input:focus-visible + .c-body { outline: 2px solid var(--focus); outline-offset: 2px; }
+.c-title { font-weight: 700; }
+.custom { display: grid; gap: 14px; margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--surface-2); }
+.custom[hidden] { display: none; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.field .row .input { flex: 1; min-width: 200px; }
+.actions { margin-top: 16px; }
+.guide { font-weight: 600; font-size: 12.5px; }
+.toggle-row.block { display: block; }
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.grid2 select { max-width: 260px; }
+.savebar { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); opacity: 0; background: var(--ink); color: var(--surface); padding: 8px 16px; border-radius: 10px; font-weight: 600; transition: all .2s; pointer-events: none; }
+.savebar.show { opacity: 1; transform: translate(-50%, 0); }
+@media (max-width: 640px) { .choices { grid-template-columns: 1fr; } }

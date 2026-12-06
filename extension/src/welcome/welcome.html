@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome · SitePassport</title>
+<link rel="icon" href="../../assets/icons/icon32.png">
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="../styles/components.css">
+<link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+<div class="hero-bg"></div>
+<main class="wrap">
+  <section class="intro">
+    <div class="logo"><img src="../../assets/icons/icon48.png" width="40" height="40" alt=""><span>SITE<b>PASSPORT</b></span></div>
+    <h1 data-i18n="w.title"></h1>
+    <p class="lead" data-i18n="w.lead"></p>
+    <ul class="feats">
+      <li><span class="f-ico" data-icon="alert"></span><div><b data-i18n="w.f1.t"></b><span data-i18n="w.f1.d"></span></div></li>
+      <li><span class="f-ico" data-icon="globe"></span><div><b data-i18n="w.f2.t"></b><span data-i18n="w.f2.d"></span></div></li>
+      <li><span class="f-ico" data-icon="lock"></span><div><b data-i18n="w.f3.t"></b><span data-i18n="w.f3.d"></span></div></li>
+    </ul>
+  </section>
+  <section class="demo" id="demo" aria-hidden="true"></section>
+  <section class="setup">
+    <h2 data-i18n="w.choose"></h2>
+    <div class="toggle-row"><div><div class="label" data-i18n="w.auto"></div><div class="hint" data-i18n="w.autoHint"></div></div><span class="switch"><input id="autoCheck" type="checkbox" checked></span></div>
+    <div class="toggle-row"><div><div class="label" data-i18n="w.ip"></div><div class="hint" data-i18n="w.ipHint"></div></div><span class="switch"><input id="browserIp" type="checkbox"></span></div>
+    <button id="start" class="btn brand big" type="button" data-i18n="w.start"></button>
+    <p class="hint center"><a id="selfHost" href="../options/options.html" data-i18n="w.selfHost"></a></p>
+    <p class="hint center" data-i18n="w.pin"></p>
+  </section>
+</main>
+<script type="module" src="welcome.js"></script>
+</body>
+</html>

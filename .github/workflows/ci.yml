@@ -1,0 +1,23 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --prefix server
+      - run: node --test extension/test/*.test.js
+      - run: npm --prefix server test
+      - run: npm --prefix server run bundle
+      - name: Validate manifest & locales
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('extension/manifest.json'))"
+          for f in extension/_locales/*/messages.json; do node -e "JSON.parse(require('fs').readFileSync('$f'))"; done
+      - name: Package (placeholder allowed in CI)
+        run: node scripts/package-extension.mjs --allow-placeholder
+      - uses: actions/upload-artifact@v4
+        with: { name: extension-zip, path: dist/*.zip }

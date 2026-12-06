@@ -1,0 +1,20 @@
+name: Release
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --prefix server && npm --prefix server run bundle
+      - run: node scripts/package-extension.mjs
+      - run: cp server/dist/worker.js dist/sitepassport-worker.js
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.zip
+            dist/sitepassport-worker.js
+          generate_release_notes: true

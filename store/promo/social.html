@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="promo.css">
+<style>
+.stage { width: 1280px; height: 640px; display: grid; grid-template-columns: 560px 1fr; gap: 50px; padding: 70px; box-sizing: border-box; align-items: center; }
+.left { display: grid; gap: 22px; }
+.right .col { display: grid; gap: 12px; transform: rotate(-2deg); }
+.headline { font-size: 60px; }
+</style></head><body>
+<div class="stage">
+  <div class="left">
+    <div class="wordmark"><img src="../../brand/mark.svg" width="44" height="44" alt=""><span>SITE<b>PASSPORT</b></span></div>
+    <h1 class="headline" id="h"></h1>
+    <p class="sub" id="s"></p>
+    <div class="pills" id="pills"></div>
+  </div>
+  <div class="right"><div class="col" id="c1"></div></div>
+</div>
+<script type="module">
+import { goodCard, goodBanner, lang } from "./promo.js";
+import { icon } from "../../extension/src/shared/dom.js";
+const zh = lang === "zh_CN";
+document.getElementById("h").innerHTML = zh ? "每个网站的<br><em>安全护照</em>" : "Every website's<br><em>security passport</em>";
+document.getElementById("s").textContent = zh ? "开源 Chrome 扩展 + Cloudflare Worker。官方服务器免费用，也可以一键自部署。" : "Open-source Chrome extension + Cloudflare Worker. Use the free official server or deploy your own in minutes.";
+for (const [i, s] of [["lock","TLS 1.3 / PQ"],["id","Certificates"],["clock","Domain age"],["server","Self-hostable"]]) { const p = document.createElement("span"); p.className = "pill"; p.append(icon(i, 16), s); document.getElementById("pills").append(p); }
+document.getElementById("c1").append(goodBanner(), goodCard());
+document.documentElement.dataset.theme = "light";
+</script></body></html>

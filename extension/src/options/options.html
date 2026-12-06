@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SitePassport · Settings</title>
+<link rel="icon" href="../../assets/icons/icon32.png">
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="../styles/components.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <a class="logo" href="../report/report.html"><img src="../../assets/icons/icon32.png" width="24" height="24" alt=""><span>SITE<b>PASSPORT</b></span></a>
+    <h1 data-i18n="opt.title"></h1>
+  </header>
+
+  <section class="panel">
+    <h2 data-i18n="opt.server"></h2>
+    <p class="hint" data-i18n="opt.serverHint"></p>
+    <div class="choices" role="radiogroup">
+      <label class="choice"><input type="radio" name="server" value="official">
+        <span class="c-body"><span class="c-title" data-i18n="opt.official"></span><span class="hint" data-i18n="opt.officialHint"></span></span></label>
+      <label class="choice"><input type="radio" name="server" value="custom">
+        <span class="c-body"><span class="c-title" data-i18n="opt.custom"></span><span class="hint" data-i18n="opt.customHint"></span></span></label>
+    </div>
+    <div class="custom" id="customBox">
+      <label class="field"><span data-i18n="opt.customUrl"></span>
+        <input id="customUrl" class="input" type="url" placeholder="https://sitepassport.your-subdomain.workers.dev" spellcheck="false" autocomplete="off"></label>
+      <label class="field"><span data-i18n="opt.token"></span>
+        <span class="row"><input id="token" class="input" type="password" spellcheck="false" autocomplete="off">
+          <button id="toggle" class="btn" type="button" data-i18n="opt.show"></button>
+          <button id="gen" class="btn" type="button" data-i18n="opt.generate"></button></span>
+        <span class="hint" data-i18n="opt.tokenHint"></span></label>
+      <a class="guide" id="guideLink" target="_blank" rel="noopener" data-i18n="opt.guide"></a>
+    </div>
+    <div class="row actions"><button id="test" class="btn" type="button" data-i18n="opt.test"></button><span id="testMsg" class="status-msg" role="status"></span></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="opt.privacy"></h2>
+    <div class="toggle-row"><div><div class="label" data-i18n="opt.autoCheck"></div><div class="hint" data-i18n="opt.autoCheckHint"></div></div><span class="switch"><input id="autoCheck" type="checkbox"></span></div>
+    <div class="toggle-row"><div><div class="label" data-i18n="opt.browserIp"></div><div class="hint" data-i18n="opt.browserIpHint"></div></div><span class="switch"><input id="browserIp" type="checkbox"></span></div>
+    <div class="toggle-row block"><label class="field"><span data-i18n="opt.excluded"></span><textarea id="excluded" class="input" rows="4" spellcheck="false" placeholder="mybank.com&#10;intranet.example.com"></textarea><span class="hint" data-i18n="opt.excludedHint"></span></label></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="opt.notify"></h2>
+    <div class="toggle-row"><div><div class="label" data-i18n="opt.notifyNewDomain"></div><div class="hint" data-i18n="opt.notifyNewDomainHint"></div></div><span class="switch"><input id="notifyNewDomain" type="checkbox"></span></div>
+    <div class="toggle-row"><div><div class="label" data-i18n="opt.notifyInsecure"></div><div class="hint" data-i18n="opt.notifyInsecureHint"></div></div><span class="switch"><input id="notifyInsecure" type="checkbox"></span></div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="opt.display"></h2>
+    <div class="grid2">
+      <div class="field"><span data-i18n="opt.badgeMode"></span><div class="seg" id="badgeMode"></div></div>
+      <div class="field"><span data-i18n="opt.theme"></span><div class="seg" id="theme"></div></div>
+      <label class="field"><span data-i18n="opt.language"></span>
+        <select id="language" class="input"><option value="auto" data-i18n="opt.language.auto"></option><option value="en">English</option><option value="zh_CN">简体中文</option></select></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2 data-i18n="opt.data"></h2>
+    <div class="row"><button id="clearCache" class="btn" type="button" data-i18n="opt.clearCache"></button><button id="clearHistory" class="btn" type="button" data-i18n="opt.clearHistory"></button><span id="dataMsg" class="status-msg ok"></span></div>
+  </section>
+
+  <section class="panel about">
+    <h2 data-i18n="opt.about"></h2>
+    <p><span data-i18n="opt.aboutText"></span> <span class="faint" id="ver"></span></p>
+    <div class="row"><a class="btn sm" id="srcLink" target="_blank" rel="noopener" data-i18n="opt.source"></a><a class="btn sm" id="policyLink" target="_blank" rel="noopener" data-i18n="opt.policy"></a><a class="btn sm" id="issueLink" target="_blank" rel="noopener" data-i18n="opt.report"></a></div>
+  </section>
+</div>
+<div class="savebar" id="savebar" role="status"></div>
+<script type="module" src="options.js"></script>
+</body>
+</html>

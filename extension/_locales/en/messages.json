@@ -1,0 +1,6 @@
+{
+  "extName": { "message": "SitePassport — Website Security Check" },
+  "extDescription": { "message": "Check any website's ID before you trust it: TLS grade, certificate, server location, domain age and phishing red flags." },
+  "actionTitle": { "message": "SitePassport" },
+  "commandOpen": { "message": "Show this site's passport" }
+}

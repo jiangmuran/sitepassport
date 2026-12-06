@@ -1,0 +1,21 @@
+body { min-height: 100vh; }
+.hero-bg { position: absolute; inset: 0 0 auto 0; height: 760px; z-index: -1; background: linear-gradient(160deg, #0b1020 0%, #1c2575 100%); -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: #8391ff; opacity: .14; -webkit-mask: url("../../assets/guilloche.svg") right center / cover no-repeat; mask: url("../../assets/guilloche.svg") right center / cover no-repeat; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px 40px; }
+.intro { color: #fff; }
+.logo { display: inline-flex; align-items: center; gap: 10px; font: 800 24px/1 var(--display); letter-spacing: .06em; }
+.logo b { color: #9aa6ff; }
+h1 { font: 800 52px/1 var(--display); letter-spacing: .01em; margin: 26px 0 14px; text-transform: uppercase; }
+.lead { font-size: 15.5px; line-height: 1.6; color: rgba(255,255,255,.78); margin: 0; max-width: 520px; }
+.feats { list-style: none; padding: 0; margin: 34px 0 0; display: grid; gap: 14px; }
+.feats li { display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; background: var(--surface); color: var(--ink); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow-2); border: 1px solid var(--line); }
+.feats b { display: block; font-size: 14px; }
+.feats span:not(.f-ico) { color: var(--ink-2); font-size: 13px; }
+.f-ico { width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: var(--brand-bg); color: var(--brand); }
+.demo { align-self: start; margin-top: 90px; display: grid; gap: 10px; transform: rotate(1.5deg); }
+.demo .passport { box-shadow: var(--shadow-2); }
+.setup { grid-column: 2; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; box-shadow: var(--shadow-2); align-self: start; }
+.setup h2 { margin: 0 0 4px; font-size: 17px; }
+.btn.big { width: 100%; height: 46px; font-size: 15px; margin-top: 12px; border-radius: 12px; }
+.center { text-align: center; margin: 12px 0 0; }
+@media (max-width: 880px) { .wrap { grid-template-columns: 1fr; } .setup { grid-column: auto; } .demo { margin-top: 0; } }

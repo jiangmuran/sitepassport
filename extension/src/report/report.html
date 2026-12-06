@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SitePassport</title>
+<link rel="icon" href="../../assets/icons/icon32.png">
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="../styles/components.css">
+<link rel="stylesheet" href="report.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="logo" href="report.html"><img src="../../assets/icons/icon32.png" width="22" height="22" alt=""><span>SITE<b>PASSPORT</b></span></a>
+    <form id="form" class="search" role="search" autocomplete="off">
+      <span class="search-ico" id="searchIco"></span>
+      <input id="hostInput" class="input" type="text" spellcheck="false" data-i18n-placeholder="report.lookupPlaceholder" data-i18n-aria="report.lookup">
+      <button class="btn brand" type="submit" data-i18n="report.go"></button>
+    </form>
+    <a class="btn ghost icon-only" id="settingsLink" href="../options/options.html" data-i18n-title="popup.settings"></a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main id="app" class="main"></main>
+</div>
+<dialog id="shareDlg" class="dlg">
+  <div class="dlg-head"><b data-i18n="share.title"></b><button class="btn ghost sm" type="button" id="shareClose" data-i18n="share.close"></button></div>
+  <canvas id="shareCanvas" width="1200" height="630"></canvas>
+  <div class="dlg-foot"><button class="btn brand" type="button" id="shareDownload" data-i18n="share.download"></button></div>
+</dialog>
+<script type="module" src="report.js"></script>
+</body>
+</html>

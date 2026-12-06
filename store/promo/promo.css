@@ -1,0 +1,20 @@
+@import url("../../extension/src/styles/tokens.css");
+@import url("../../extension/src/styles/components.css");
+html, body { margin: 0; overflow: hidden; }
+body { background: #0b1020; color: #fff; }
+.stage { position: relative; overflow: hidden; background: linear-gradient(150deg, #0b1020 0%, #1c2575 100%); }
+.stage::after { content: ""; position: absolute; inset: 0; background: #8391ff; opacity: .15; -webkit-mask: url("../../extension/assets/guilloche.svg") right center / cover no-repeat; mask: url("../../extension/assets/guilloche.svg") right center / cover no-repeat; pointer-events: none; }
+.stage > * { position: relative; z-index: 1; }
+.wordmark { display: inline-flex; align-items: center; gap: 12px; font: 800 30px/1 var(--display); letter-spacing: .06em; color: #fff; }
+.wordmark b { color: #9aa6ff; }
+.headline { font: 800 64px/1 var(--display); text-transform: uppercase; letter-spacing: .005em; margin: 0; }
+.headline em { font-style: normal; color: #9aa6ff; }
+.sub { color: rgba(255, 255, 255, .78); font-size: 20px; line-height: 1.5; margin: 0; }
+.pills { display: flex; flex-wrap: wrap; gap: 10px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); font-weight: 600; font-size: 15px; color: #fff; }
+.pill .icon { color: #9aa6ff; }
+.cardstack { display: grid; gap: 14px; }
+.cardstack .passport { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6); }
+.cardstack .verdict { box-shadow: 0 20px 40px -20px rgba(0, 0, 0, .5); }
+.tilt-a { transform: rotate(-2deg); }
+.tilt-b { transform: rotate(2.2deg) translateX(30px); }

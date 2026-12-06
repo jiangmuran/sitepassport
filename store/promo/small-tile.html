@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="promo.css">
+<style>
+.stage { width: 440px; height: 280px; display: grid; align-content: center; justify-items: start; gap: 14px; padding: 34px 36px; box-sizing: border-box; }
+.wordmark { font-size: 30px; }
+.tag { font: 800 30px/1.05 var(--display); text-transform: uppercase; margin: 0; max-width: 250px; }
+.tag em { font-style: normal; color: #9aa6ff; }
+.stamp { position: absolute; right: 28px; top: 92px; width: 130px; height: 130px; color: #34c27c; opacity: .95; mix-blend-mode: normal; }
+</style></head><body>
+<div class="stage" id="st">
+  <div class="wordmark"><img src="../../brand/mark.svg" width="40" height="40" alt=""><span>SITE<b>PASSPORT</b></span></div>
+  <p class="tag" id="tag"></p>
+</div>
+<script type="module">
+import { stampSvg } from "../../extension/src/shared/ui.js";
+import { lang } from "./promo.js";
+document.getElementById("tag").innerHTML = lang === "zh_CN" ? "每个网站的<br><em>安全护照</em>" : "Every site's<br><em>security passport</em>";
+document.getElementById("st").append(stampSvg("A+", "good", { size: 130 }));
+</script></body></html>

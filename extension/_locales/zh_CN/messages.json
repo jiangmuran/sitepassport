@@ -1,0 +1,6 @@
+{
+  "extName": { "message": "网站护照 SitePassport — 网站安全检查" },
+  "extDescription": { "message": "信任一个网站之前，先查验它的“护照”：TLS 评级、证书、服务器所在地、域名年龄和钓鱼风险，一眼看清。" },
+  "actionTitle": { "message": "网站护照" },
+  "commandOpen": { "message": "查看当前网站的护照" }
+}
