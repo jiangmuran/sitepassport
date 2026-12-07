@@ -4,8 +4,8 @@ This is the checklist and the copy-paste answers for the Developer Dashboard. Mo
 
 ## 0. Before you build
 
-1. Deploy the official server (see [SELF_HOSTING.md](SELF_HOSTING.md)). Use a custom domain, because the Cache API is a no-op on `*.workers.dev`. Bind `RL_QUICK` and `RL_AUDIT`, and set `GEO_PROVIDER=ipinfo` (ip-api's free tier is non-commercial only).
-2. Put that URL in `OFFICIAL_SERVER` in `extension/src/shared/config.js`.
+1. ✅ The official server is live at https://sitepass.extapi.muran.tech (custom domain, rate limits bound, geolocation `auto` with fallback). Self-hosters: see [SELF_HOSTING.md](SELF_HOSTING.md).
+2. ✅ `OFFICIAL_SERVER` in `extension/src/shared/config.js` points at it.
 3. Bump `version` in `extension/manifest.json` and tag `vX.Y.Z`. The *Release* workflow attaches the zip.
 4. Build locally with `npm run package`, which writes `dist/sitepassport-<version>.zip`. The script refuses to build while `OFFICIAL_SERVER` is still the placeholder.
 
@@ -57,10 +57,35 @@ Then certify all three statements: not sold to third parties, not used for unrel
 
 Privacy policy URL: https://github.com/jiangmuran/sitepassport/blob/main/PRIVACY.md
 
+### Test instructions (for the reviewer)
+
+> No account or login is needed. After installing, open any website (for example https://github.com) and click the toolbar icon: the popup shows the site's passport, and "Full report" opens the complete check. To see warnings, visit https://expired.badssl.com (expired certificate) or http://http.badssl.com (no encryption). The extension contacts only its check server, https://sitepass.extapi.muran.tech, and sends only the hostname.
+
 ## 3. Distribution
 
-- Visibility: Public. Regions: all.
-- Also publish to **Microsoft Edge Add-ons** (https://partner.microsoft.com/dashboard/microsoftedge). The same zip works unchanged.
+- Visibility: Public. Regions: all. Pricing: free.
+
+## 3b. Microsoft Edge Add-ons
+
+Partner Center: https://partner.microsoft.com/dashboard/microsoftedge. Upload the same zip unchanged.
+
+| page | field | value |
+|---|---|---|
+| Availability | Visibility / Markets | Public / all markets |
+| Properties | Category | **Productivity** (Edge has no security category) |
+| Properties | Privacy policy required? | **Yes**: https://github.com/jiangmuran/sitepassport/blob/main/PRIVACY.md |
+| Properties | Website | https://jiangmuran.github.io/sitepassport/ |
+| Properties | Support contact | https://github.com/jiangmuran/sitepassport/issues |
+| Properties | Mature content | No |
+| Store listings | Languages | English (United States), plus Chinese (Simplified) |
+| Store listings | Description | *Detailed description* from `store/listing.en.md` / `store/listing.zh_CN.md` |
+| Store listings | Short description | *Short description* from the same files |
+| Store listings | Extension Store logo | `store/images/logo-300.png` |
+| Store listings | Small promotional tile | `store/images/promo-small-440x280.png` (zh: `…-zh.png`) |
+| Store listings | Screenshots | `store/screenshots/en/1–5.png` (zh: `store/screenshots/zh/1–5.png`) |
+| Store listings | Large promotional tile | `store/images/promo-marquee-1400x560.png` (zh: `…-zh.png`) |
+| Store listings | Search terms | website security, phishing, TLS, SSL certificate, domain age, server location, privacy |
+| Submit | Notes for certification | Same text as *Test instructions* above |
 
 ## 4. After approval
 
