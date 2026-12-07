@@ -220,15 +220,15 @@ async function check(tabId, url) {
   if (!page) return reset(tabId);
   const s = await getSettings();
   setLang(s.language);
-  const t = auditTarget(url);
-  if (!checkable(t) || isExcluded(s, t.host)) return reset(tabId);
+  const tg = auditTarget(url); // not `t`: that is the i18n function used below
+  if (!checkable(tg) || isExcluded(s, tg.host)) return reset(tabId);
 
   // Local signals are free: show them even when auto-check is off.
   let quickRes = null;
   if (s.autoCheck && s.configured) {
     await paint(tabId, { level: "unknown", text: "…" });
-    const ip = await tabIp(tabId, t.host);
-    quickRes = await quick(s, t, ip, false);
+    const ip = await tabIp(tabId, tg.host);
+    quickRes = await quick(s, tg, ip, false);
   }
   // The tab may have navigated while we waited.
   let tab;
@@ -263,11 +263,11 @@ async function check(tabId, url) {
 }
 
 async function checkAll() {
-  for (const tab of await chrome.tabs.query({})) if (tab.id >= 0 && tab.url) check(tab.id, tab.url);
+  for (const tab of await chrome.tabs.query({})) if (tab.id >= 0 && tab.url) check(tab.id, tab.url).catch(() => reset(tab.id));
 }
 
 chrome.tabs.onUpdated.addListener((tabId, info, tab) => {
-  if (info.url || info.status === "complete") check(tabId, tab.url || "");
+  if (info.url || info.status === "complete") check(tabId, tab.url || "").catch(() => reset(tabId)); // never leave "…" behind
 });
 chrome.tabs.onRemoved.addListener((tabId) => chrome.storage.session.remove("ip:" + tabId));
 

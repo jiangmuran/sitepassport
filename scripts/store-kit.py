@@ -64,7 +64,7 @@ for d, suf in [("en", ""), ("zh", "-zh")]:
     for i in range(1, 6): shutil.copy(R/f"store/screenshots/{d}/{i}.png", img/d/f"screenshot-{i}-1280x800.png")
     shutil.copy(R/f"store/images/promo-small-440x280{suf}.png", img/d/"small-promo-tile-440x280.png")
     shutil.copy(R/f"store/images/promo-marquee-1400x560{suf}.png", img/d/"marquee-promo-tile-1400x560.png")
-shutil.copy(R/"dist/sitepassport-4.1.0.zip", out/"sitepassport-4.1.0.zip")
+shutil.copy(R/"dist/sitepassport-4.1.1.zip", out/"sitepassport-4.1.1.zip")
 
 (out/"00-先看我-填写顺序.txt").write_text("""网站护照 SitePassport · Chrome 应用商店上架材料包
 ====================================================
@@ -72,7 +72,7 @@ shutil.copy(R/"dist/sitepassport-4.1.0.zip", out/"sitepassport-4.1.0.zip")
 开发者后台：https://chrome.google.com/webstore/devconsole
 
 第 1 步　上传扩展包
-  点“新建项目 / New item”，上传本目录里的 sitepassport-4.1.0.zip（不要解压）。
+  点“新建项目 / New item”，上传本目录里的 sitepassport-4.1.1.zip（不要解压）。
   上传后，名称和简短描述会从扩展包里自动读出，可以和 text/01、text/02 核对。
 
 第 2 步　商品详情 Store listing（默认语言 English）
