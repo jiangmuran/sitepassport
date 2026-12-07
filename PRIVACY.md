@@ -25,6 +25,8 @@ The extension never checks:
 
 ## The official server
 
+The official server runs at `https://sitepass.extapi.muran.tech` on Cloudflare Workers, with request logging turned off.
+
 - It processes each request in memory to produce the result, then returns it.
 - **Results are cached at Cloudflare's edge**, keyed by hostname, so repeat checks are fast: 30 minutes for quick checks, 10 minutes for full reports, 24 hours for domain-registration lookups. These caches aren't linked to you or your IP.
 - **We don't log hostnames together with IP addresses.** No account, cookie or fingerprint exists. Your IP address is used transiently by Cloudflare's rate limiter to prevent abuse.

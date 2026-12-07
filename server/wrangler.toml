@@ -2,6 +2,13 @@ name = "sitepassport"
 main = "src/index.js"
 compatibility_date = "2026-06-01"
 
+# Official deployment. Self-hosters: delete this block (you get *.workers.dev) or use your own domain.
+routes = [{ pattern = "sitepass.extapi.muran.tech", custom_domain = true }]
+
+# Keep request logging off: PRIVACY.md promises hostnames are never logged alongside IPs.
+[observability]
+enabled = false
+
 # Optional variables (non-secret). AUTH_TOKEN and IPINFO_TOKEN should be secrets:
 #   npx wrangler secret put AUTH_TOKEN      # enables private mode
 #   npx wrangler secret put IPINFO_TOKEN    # needed for GEO_PROVIDER = "ipinfo"
@@ -10,13 +17,13 @@ compatibility_date = "2026-06-01"
 # GEO_PROVIDER = "ip-api"      # "ip-api" (default) | "ipinfo" | "none"
 # ALLOW_PRIVATE = "1"          # allow IP literals / private IPs (local development only)
 
-# Optional per-client-IP rate limits (Workers Rate Limiting). Without them there is no limit.
-# [[ratelimits]]
-# name = "RL_QUICK"
-# namespace_id = "1001"
-# simple = { limit = 120, period = 60 }
-#
-# [[ratelimits]]
-# name = "RL_AUDIT"
-# namespace_id = "1002"
-# simple = { limit = 20, period = 60 }
+# Per-client-IP rate limits (Workers Rate Limiting). Remove both blocks for no limit.
+[[ratelimits]]
+name = "RL_QUICK"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "RL_AUDIT"
+namespace_id = "1002"
+simple = { limit = 20, period = 60 }
