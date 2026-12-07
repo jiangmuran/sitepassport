@@ -37,7 +37,7 @@ Without `AUTH_TOKEN` the server runs in public mode: anyone who finds the URL ca
 |---|---|---|---|
 | `AUTH_TOKEN` | secret | unset | Enables private mode (bearer token required). |
 | `ALLOWED_PORTS` | var | `443,8443` in public mode, every port in private mode | Ports that may be checked. 25 is always blocked. |
-| `GEO_PROVIDER` | var | `ip-api` | `ip-api`, `ipinfo` or `none`. |
+| `GEO_PROVIDER` | var | `auto` | `auto` tries ip-api → GeoJS → ipinfo (with `IPINFO_TOKEN`) → RIPEstat, skipping any source that is rate-limited. Or give your own comma list from `ip-api`, `geojs`, `ipinfo`, `ripe`, `ipwhois`, or `none`. |
 | `IPINFO_TOKEN` | secret | unset | Token for the `ipinfo` provider. |
 | `RL_QUICK`, `RL_AUDIT` | rate-limit bindings | none | Per-IP rate limits. See `server/wrangler.toml`. |
 
@@ -47,7 +47,7 @@ Before you announce a public server:
 
 - **Use a custom domain** (Workers → Settings → Domains & Routes). The Workers Cache API does nothing on `*.workers.dev`, so without one every request is computed again.
 - **Turn on rate limits.** Uncomment the two `[[ratelimits]]` blocks in `wrangler.toml`.
-- **Choose a geolocation provider that allows your traffic.** The ip-api.com free tier is limited to non-commercial use and 45 requests a minute per source IP. For a public service, set `GEO_PROVIDER=ipinfo` with an `IPINFO_TOKEN` (ipinfo Lite is free and gives country + ASN), or use a paid plan.
+- **Geolocation falls back across free sources.** ip-api.com (the richest data, and the only free source of hosting/mobile flags) allows 45 requests a minute and non-commercial use only. When it runs out, `auto` moves on to GeoJS and RIPEstat until ip-api's window resets. Results are cached per IP for 6 hours; failed lookups only for 10 minutes. Adding an `IPINFO_TOKEN` (ipinfo Lite is free, country + ASN) adds one more fallback.
 - **Publish a privacy policy.** The repository's [PRIVACY.md](../PRIVACY.md) describes the official server, and you can adapt it.
 
 Then set `OFFICIAL_SERVER` in `extension/src/shared/config.js` to your domain. `npm run package` won't build a store zip until you do.

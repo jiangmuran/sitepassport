@@ -84,8 +84,9 @@ async function ipInfoUncached(ip, { env, lang, withPtr }) {
   };
 }
 
-// Memoized for 6 h per ip / geo provider / language / PTR flag.
+// Memoized for 6 h per ip / geo provider / language / PTR flag; only 10 min when geolocation failed,
+// so a briefly rate-limited source doesn't leave the location blank for hours.
 export function ipInfo(ip, { env = {}, lang = "en", withPtr = true, fresh = false } = {}) {
   const key = `ipinfo/${geoProvider(env)}/${lang}/${withPtr ? "ptr" : "noptr"}/${ip}`;
-  return memo(key, 6 * 3600, () => ipInfoUncached(ip, { env, lang, withPtr }), { fresh });
+  return memo(key, (v) => (v && v.geo) || geoProvider(env) === "none" ? 6 * 3600 : 600, () => ipInfoUncached(ip, { env, lang, withPtr }), { fresh });
 }

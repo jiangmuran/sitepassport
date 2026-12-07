@@ -7,6 +7,7 @@ function defaultCache() {
   try { return globalThis.caches && globalThis.caches.default; } catch { return null; }
 }
 
+// ttlSeconds may be a function of the computed value, e.g. to cache partial failures briefly.
 export async function memo(key, ttlSeconds, fn, { fresh = false } = {}) {
   const cache = defaultCache();
   const req = cache ? new Request(MEMO_ORIGIN + key.split("/").map(encodeURIComponent).join("/")) : null;
@@ -21,7 +22,7 @@ export async function memo(key, ttlSeconds, fn, { fresh = false } = {}) {
   if (cache && v !== null && v !== undefined) {
     try {
       await cache.put(req, new Response(JSON.stringify({ v }), {
-        headers: { "content-type": "application/json", "cache-control": `max-age=${ttlSeconds}` },
+        headers: { "content-type": "application/json", "cache-control": `max-age=${typeof ttlSeconds === "function" ? ttlSeconds(v) : ttlSeconds}` },
       }));
     } catch { /* ignore cache write failures */ }
   }

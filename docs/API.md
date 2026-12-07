@@ -27,7 +27,7 @@ Every check is passive: TLS handshakes, ordinary `GET` requests and DNS lookups.
 
 ```json
 { "ok": true, "name": "sitepassport-server", "version": "2.1.0", "mode": "public", "auth": false, "authorized": true,
-  "ports": [443, 8443], "geo": "ip-api" }
+  "ports": [443, 8443], "geo": "ip-api+geojs+ripe" }
 ```
 - `mode`: `"public"` (no AUTH_TOKEN) or `"private"`.
 - `authorized`: whether the bearer token sent with *this* request is accepted. In public mode it is always true. The settings page uses it for "Test connection".

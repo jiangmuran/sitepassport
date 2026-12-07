@@ -31,7 +31,7 @@ The official server runs at `https://sitepass.extapi.muran.tech` on Cloudflare W
 - **Results are cached at Cloudflare's edge**, keyed by hostname, so repeat checks are fast: 30 minutes for quick checks, 10 minutes for full reports, 24 hours for domain-registration lookups. These caches aren't linked to you or your IP.
 - **We don't log hostnames together with IP addresses.** No account, cookie or fingerprint exists. Your IP address is used transiently by Cloudflare's rate limiter to prevent abuse.
 - Cloudflare operates the infrastructure (see [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/)).
-- To build its answer, the server contacts third parties **using the hostname or server IP, never anything about you**: the website itself, Cloudflare DNS-over-HTTPS, Team Cymru (IP → network), the geolocation provider (ip-api.com or ipinfo.io), rdap.org / WHOIS servers (domain age) and hstspreload.org.
+- To build its answer, the server contacts third parties **using the hostname or server IP, never anything about you**: the website itself, Cloudflare DNS-over-HTTPS, Team Cymru (IP → network), the geolocation providers (ip-api.com, falling back to GeoJS, ipinfo.io or RIPEstat), rdap.org / WHOIS servers (domain age) and hstspreload.org.
 
 ## Data stored in your browser
 
