@@ -3,7 +3,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: [site/**, extension/src/styles/**, extension/assets/**, extension/src/shared/dom.js, store/images/**, scripts/build-site.mjs, .github/workflows/pages.yml]
+    paths: [site/**, brand/**, extension/src/styles/**, extension/assets/**, extension/src/shared/dom.js, store/images/**, scripts/build-site.mjs, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
