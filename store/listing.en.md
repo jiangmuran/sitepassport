@@ -45,19 +45,8 @@ Browsers don't let extensions see TLS details, so a small server does the measur
 ## Single purpose
 Show users the security and identity facts of the website they are visiting (connection security, certificate, server location, domain age) and warn about risky sites.
 
-## Permission justifications
-- **tabs:** read the active tab's URL to show a security verdict on the toolbar icon for the current site.
-- **storage:** store settings, cached results and a short local history.
-- **notifications:** optional alerts when a site is brand-new or uses a look-alike address.
-- **contextMenus:** the “Check this link with SitePassport” menu item.
-- **favicon:** show the site's icon on its passport.
-- **webRequest + host access (optional, requested at runtime):** only to read the IP address of the main page's connection for the optional DNS-hijack comparison. Page content is never read or modified.
-- **Remote code:** none. All code ships in the package.
-
-## Data usage disclosure
-- Collects: **Website content? No. Web history? No.** The hostname of visited sites is sent to the check server to perform the check (disclose under “Web history” if the dashboard requires it, with the note that only hostnames are sent and nothing is linked to the user).
-- Not sold, not used for ads, not used for creditworthiness. Complies with Limited Use.
-- Privacy policy URL: https://github.com/jiangmuran/sitepassport/blob/main/PRIVACY.md
+## Permission justifications and data usage
+See docs/PUBLISHING.md §2 (the canonical answers, including `alarms`; disclose *Web history* = hostnames only).
 
 ## Assets
 - Icon 128: `store/images/icon-128.png`
